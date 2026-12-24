@@ -9,6 +9,68 @@ one `vX.Y.Z` tag.
 
 ## [Unreleased]
 
+### Removed
+
+- Zen Fluent Enhanced, **Quick window** (`zen-fluent.enhanced.quick-window`),
+  deprecated since Zen 1.25 brought its own **Little Zen** (Ctrl+Alt+N). Its
+  shortcut (Ctrl+Alt+Shift+O), its entry in a link's menu and its Command
+  Palette action go with it.
+
+### Changed
+
+- **Essentials with their titles** (**Labels** on Icon and title): two per row
+  while **Essentials per row** is Automatic, so that the titles can be read. A
+  count or a width keeps its own layout.
+- **Welcome tour**: the window keeps one height, so the buttons stay in place
+  from page to page; a longer page scrolls. Buttons with a long text go on two
+  lines instead of being cut.
+
+### Fixed
+
+- **Widgets, Focus and Quick settings in the Library** are back since Zen 1.27,
+  which loads its Library on first use. Their icons take the color of Zen's
+  own (black in dark mode before), and all nine tabs fit a laptop's window.
+- **The Library in French**: Zen's own French text shows again.
+- **French**: Quick settings' labels and the welcome tour's accent preview are
+  translated.
+- **Readable secondary text**: addresses, dates and day headers in the Library,
+  addresses and actions in the URL bar's results (contrast from about 2.4:1 to
+  above 4.5:1).
+- **Accent color**: a very light accent (yellow, white) is darkened in light
+  mode, a very dark one lightened in dark mode, so that it stays visible.
+- **Custom Essentials per row** (expert mode) applies: the count was ignored.
+- **Defaults before Sine's settings are opened**: WinUI corners, the space
+  pill, the selected Essential's glow, automatic Essentials width, the tab
+  close button and the tab switch animation no longer wait for Sine to write
+  their preference.
+- **Tab archiving**: no tab is closed when the archive cannot be written (a
+  message says so); before, the tabs were lost at the next start. An archive
+  without a list of tabs, or one that cannot be set aside, is never
+  overwritten. A tab comes back in its container.
+- **Shelf**: a file that cannot be read is kept aside instead of being
+  replaced, and two links added at once are both kept. Only web pages, files
+  and images are kept as links (a `javascript:` or `chrome:` address stays
+  text), and web pages open without the browser's own privileges.
+- **AI chatbot panel**: turned off in Firefox's AI controls, the chatbot stays
+  off in the next windows.
+- **Focus sessions**: compact mode no longer stays on at the next start.
+- **Installer**: a download cut or stalled midway is tried again. With
+  administrator rights, it only unpacks the very file it downloaded.
+- **Uninstalling**: with the settings, the Firefox and Zen preferences changed
+  by Enhanced (chatbot, AI controls page, tab notes, new tab) go back to their
+  defaults; with the last of Sine's mods, so do the permission to run their
+  scripts and the one to color icons.
+- **Names in French**: the titles of tabs, notes, archived tabs and shelf
+  links are never translated.
+- **Keyboard shortcuts sheet**: lists Snap layouts, Performance, Tab notes,
+  Shelf and the AI chatbot while they are on.
+- **Snap layouts**: a split view is no longer lost when a chosen tab was closed
+  meanwhile or Zen refuses the new split.
+- **Settings page**: picking a color counts once in **Most used**; an import
+  file without settings says so.
+- An icon that failed to load once gets its color at the next try, and the VPN
+  card no longer checks the network while every window is hidden.
+
 ## [0.5.2] - 2026-12-20
 
 ### Added

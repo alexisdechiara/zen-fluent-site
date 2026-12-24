@@ -44,7 +44,7 @@ function Sample({ feature: item }: { feature: Feature }) {
             <FeatureVideo
               className="sample__clip"
               src={feature.video}
-              poster={feature.poster ?? "/shots/dark-mica.webp"}
+              poster={feature.poster ?? "/shots/acrylic-dark.webp"}
               alt={feature.name}
             />
           )}

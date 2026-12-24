@@ -2318,6 +2318,7 @@ code {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 24px;
   color: var(--text-2) !important;
   text-decoration: none;
 }

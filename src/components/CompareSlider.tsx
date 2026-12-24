@@ -1,3 +1,4 @@
+import { shot } from "../shot";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ChevronLeft16Filled,
@@ -136,7 +137,7 @@ export function CompareSlider({
       }}>
       <img
         className="compare__img"
-        src={after.src}
+        {...shot(after.src, "(max-width: 1200px) 100vw, 1200px")}
         alt={after.alt}
         width={width}
         height={height}
@@ -146,7 +147,7 @@ export function CompareSlider({
       <div className="compare__before" aria-hidden="false">
         <img
           className="compare__img"
-          src={before.src}
+          {...shot(before.src, "(max-width: 1200px) 100vw, 1200px")}
           alt={before.alt}
           width={width}
           height={height}

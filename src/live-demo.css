@@ -1122,7 +1122,7 @@ button.ld-icon:active:not(:disabled) {
 
   .ld-window .ld-tab__close {
     width: 30px;
-    height: 30px;
+    height: 32px;
     margin-inline: 0 10px;
   }
 

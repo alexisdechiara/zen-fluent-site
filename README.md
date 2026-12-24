@@ -32,8 +32,10 @@ the committed copies are used.
 
 ## Images
 
-- `public/shots/`: the mod's README screenshots in WebP. Refresh them with
-  `npm run images -- ../zen-fluent/screenshots`.
+- `public/shots/` and `public/compare/` come from PNG captures of Zen at
+  2560 x 1600 (a 1280 x 800 window at twice the scale), on a throwaway profile
+  with the released version. Refresh them with
+  `npm run images -- <folder of the PNG captures>`.
 - `public/compare/`: the before / after pair (`zen-default-*.webp`,
   `zen-fluent-*.webp`), same window, same size. The pairs are declared in
   `src/data/compare.ts` (a `dark` pair is used in the dark theme when

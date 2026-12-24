@@ -18,6 +18,7 @@ import { releases } from "../data/changelog";
 import { compare } from "../data/compare";
 import type { Mod } from "../data/features";
 import settings from "../data/settings.json";
+import { shot } from "../shot";
 import {
   ENHANCED_URL,
   MICA_URL,
@@ -123,7 +124,7 @@ const mods: {
     link: "/docs/features?mod=core",
     linkLabel: "Zen Fluent's features",
     image: "acrylic-dark",
-    alt: "Zen Fluent in dark mode, with the Acrylic material and a violet accent",
+    alt: "Zen Fluent in dark mode, with the Acrylic material and an orange accent",
     fr: {
       lead: "Zen Fluent.",
       rest: "Tout le style, en CSS.",
@@ -135,7 +136,7 @@ const mods: {
         "Little Zen en quatre styles",
       ],
       linkLabel: "Les fonctions de Zen Fluent",
-      alt: "Zen Fluent en mode sombre, avec le matériau Acrylic et un accent violet",
+      alt: "Zen Fluent en mode sombre, avec le matériau Acrylic et un accent orange",
     },
   },
   {
@@ -311,7 +312,10 @@ export function Home() {
                     className="gallery__item"
                     to={`/docs/features/${item.group}`}>
                     <img
-                      src={`/shots/${item.image}.webp`}
+                      {...shot(
+                        `/shots/${item.image}.webp`,
+                        "(max-width: 760px) 100vw, 600px",
+                      )}
                       alt={item.alt}
                       width={1280}
                       height={800}
@@ -358,7 +362,10 @@ export function Home() {
                 </div>
                 <figure className="product-crop">
                   <img
-                    src={`/shots/${item.image}.webp`}
+                    {...shot(
+                      `/shots/${item.image}.webp`,
+                      "(max-width: 860px) 100vw, 700px",
+                    )}
                     alt={item.alt}
                     width={1280}
                     height={800}
