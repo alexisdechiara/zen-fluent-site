@@ -8,7 +8,8 @@ in `src/styles.css` follow WinUI 3 / Fluent 2 tokens, in light and dark.
 
 ## Pages
 
-- `/`: overview, with the interactive browser (hotspots), the before / after
+- `/`: overview, with the live demo (a drawing of Zen Fluent that
+  works, with dots and cards), the before / after
   slider, the two mods and the install steps.
 - `/mods`: features, Zen Fluent Enhanced and the compatible mods.
 - `/changelog`: every release.
@@ -37,8 +38,15 @@ the committed copies are used.
   `zen-fluent-*.webp`), same window, same size. The pairs are declared in
   `src/data/compare.ts` (a `dark` pair is used in the dark theme when
   present).
-- Hotspot positions and texts: `src/data/hotspots.ts` (percent of the
-  1280 × 800 screenshot).
+
+## Live demo
+
+`src/components/LiveDemo.tsx` draws the browser with the mod's own values
+(`src/live-demo.css`, from `core/src/tokens/`). Cards: `src/data/hotspots.ts`;
+tabs, presets and accents: `src/data/liveDemo.ts`, to keep in step with the
+mod's `enhanced/quick-settings.json`. Icons: the mod's `core/icons/`, and brand
+icons from [Simple Icons](https://simpleicons.org) (CC0). The window leans
+1.6° at most towards the mouse (`src/useTilt.ts`), never with reduced motion.
 
 ## Develop
 

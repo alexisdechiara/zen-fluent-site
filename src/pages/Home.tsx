@@ -6,7 +6,7 @@ import {
   ChevronRight16Regular,
   Code20Regular,
 } from "@fluentui/react-icons";
-import { BrowserHotspots } from "../components/BrowserHotspots";
+import { LiveDemo } from "../components/LiveDemo";
 import { DownloadButton } from "../components/DownloadButton";
 import { LoopToggle } from "../components/LoopToggle";
 import { CompareSlider } from "../components/CompareSlider";
@@ -296,7 +296,7 @@ export function Home() {
         <div className="hero__window rise" style={{ animationDelay: "160ms" }}>
           <div className="aurora" aria-hidden />
           <div className="container hero__window-inner">
-            <BrowserHotspots />
+            <LiveDemo />
           </div>
         </div>
       </section>

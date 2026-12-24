@@ -1,0 +1,1152 @@
+/* The home page's live demo: Zen Fluent drawn with the mod's own values
+ * (core/src/tokens/winui.css and style-edge.css). Pixels here are the
+ * window's own: LiveDemo scales the whole window to the page. */
+
+.ld-screen {
+  position: relative;
+  border-radius: var(--radius-l);
+  user-select: none;
+}
+
+.ld-window {
+  --radius-control: 4px;
+  --radius-tile: 8px;
+  --row: 36px;
+  --tile: 43px;
+  --tile-gap: 9px;
+  --font-tab: 13px;
+  --fast: 167ms;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  outline: 1px solid var(--win-edge);
+  outline-offset: -1px;
+  transform-origin: 0 0;
+  color: var(--text-1);
+  font:
+    400 13px/20px "Segoe UI Variable Text",
+    "Segoe UI",
+    "Inter",
+    system-ui,
+    sans-serif;
+  /* The desktop behind the window, already blurred, as Mica samples it. */
+  background:
+    radial-gradient(60% 70% at 12% 18%, var(--desk-1), transparent),
+    radial-gradient(60% 80% at 20% 90%, var(--desk-2), transparent),
+    radial-gradient(70% 90% at 80% 40%, var(--desk-3), transparent),
+    var(--desk-0);
+}
+
+.ld-window[data-scheme="light"] {
+  color-scheme: light;
+  --accent-ui: color-mix(in srgb, var(--accent-base) 85%, black);
+  --on-accent-ui: #fff;
+  --mica: color-mix(in srgb, var(--accent-base) 5%, #f3f3f3);
+  --mica-alt: color-mix(in srgb, var(--accent-base) 10%, #dadada);
+  --solid: #fcfcfc;
+  --floating: #fff;
+  --smoke: rgb(0 0 0 / 30%);
+  --fill-card: rgb(255 255 255 / 70%);
+  --fill-control: rgb(255 255 255 / 70%);
+  --fill-control-hover: rgb(249 249 249 / 50%);
+  --fill-hover: rgb(0 0 0 / 3.73%);
+  --fill-press: rgb(0 0 0 / 2.41%);
+  --fill-selected: rgb(0 0 0 / 5%);
+  --stroke-1: rgb(0 0 0 / 5.78%);
+  --stroke-field: rgb(0 0 0 / 44.58%);
+  --stroke-line: rgb(0 0 0 / 8.03%);
+  --text-1: rgb(0 0 0 / 89.6%);
+  --text-2: rgb(0 0 0 / 66%);
+  --text-3: rgb(0 0 0 / 58%);
+  --edge-field: #fff;
+  --edge-raised: #fff;
+  --edge-tile: rgb(255 255 255 / 45%);
+  --shadow-1: 0 0 2px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 14%);
+  --shadow-2:
+    0 0 0 1px rgb(0 0 0 / 6%), 0 32px 64px rgb(0 0 0 / 19%),
+    0 2px 21px rgb(0 0 0 / 15%);
+  --win-edge: rgb(0 0 0 / 14%);
+  --desk-0: #a9c8ee;
+  --desk-1: #4aa3f0;
+  --desk-2: #c79be6;
+  --desk-3: #f0c9dd;
+}
+
+.ld-window[data-scheme="dark"] {
+  color-scheme: dark;
+  --accent-ui: color-mix(in srgb, var(--accent-base) 55%, white);
+  --on-accent-ui: #000;
+  --mica: color-mix(in srgb, var(--accent-base) 6%, #1f1f1f);
+  --mica-alt: color-mix(in srgb, var(--accent-base) 10%, #0a0a0a);
+  --solid: #2c2c2c;
+  --floating: #1c1c1c;
+  --smoke: rgb(0 0 0 / 42%);
+  --fill-card: rgb(255 255 255 / 5.12%);
+  --fill-control: rgb(255 255 255 / 6.05%);
+  --fill-control-hover: rgb(255 255 255 / 8.37%);
+  --fill-hover: rgb(255 255 255 / 6.05%);
+  --fill-press: rgb(255 255 255 / 4.19%);
+  --fill-selected: rgb(255 255 255 / 8%);
+  --stroke-1: rgb(255 255 255 / 6.98%);
+  --stroke-field: rgb(255 255 255 / 54.42%);
+  --stroke-line: rgb(255 255 255 / 8.37%);
+  --text-1: #fff;
+  --text-2: rgb(255 255 255 / 78.6%);
+  --text-3: rgb(255 255 255 / 60%);
+  --edge-field: rgb(0 0 0 / 24%);
+  --edge-raised: rgb(255 255 255 / 8.5%);
+  --edge-tile: rgb(255 255 255 / 4%);
+  --shadow-1: 0 0 2px rgb(0 0 0 / 24%), 0 1px 2px rgb(0 0 0 / 28%);
+  --shadow-2:
+    0 0 0 1px rgb(0 0 0 / 30%), 0 32px 64px rgb(0 0 0 / 37%),
+    0 2px 21px rgb(0 0 0 / 37%);
+  --win-edge: rgb(255 255 255 / 16%);
+  --desk-0: #0d2247;
+  --desk-1: #0a64a4;
+  --desk-2: #6d3fb0;
+  --desk-3: #143a78;
+}
+
+/* The material's coat over the desktop. */
+.ld-coat {
+  position: absolute;
+  inset: 0;
+  opacity: 0.87;
+  background: var(--mica);
+  transition:
+    background-color 0.25s,
+    opacity 0.25s;
+}
+
+[data-material="mica-alt"] > .ld-coat {
+  background: var(--mica-alt);
+}
+
+[data-material="acrylic"] > .ld-coat {
+  opacity: 0.42;
+  background: var(--solid);
+}
+
+.ld-window[data-dense] {
+  --row: 32px;
+  --tile: 36px;
+  --tile-gap: 5px;
+}
+
+.ld-window[data-style="edge"] {
+  --radius-control: 8px;
+  --font-tab: 12px;
+  --fast: 150ms;
+}
+
+/* ---------- Shared ---------- */
+
+.ld-window button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ld-window button:focus-visible {
+  outline: 2px solid var(--text-1);
+  outline-offset: -2px;
+}
+
+.ld-window .hotspot:focus-visible {
+  outline-offset: 4px;
+}
+
+.ld-glyph,
+.ld-glyph svg {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.ld-brand {
+  flex: none;
+}
+
+.ld-favicon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: linear-gradient(#1a1d52, #3fd6a8);
+}
+
+.ld-ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ld-spacer {
+  flex: 1;
+}
+
+.ld-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-control);
+  color: var(--text-2);
+}
+
+button.ld-icon:hover:not(:disabled) {
+  background: var(--fill-hover);
+}
+
+button.ld-icon:active:not(:disabled) {
+  background: var(--fill-press);
+}
+
+.ld-window button.ld-icon:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ld-icon[aria-pressed="true"] {
+  background: var(--fill-selected);
+  color: var(--accent-ui);
+}
+
+/* ---------- Sidebar ---------- */
+
+.ld-sidebar {
+  position: absolute;
+  z-index: 2;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  width: 254px;
+  padding: 5px 7px 5px 9px;
+}
+
+[data-compact] > .ld-sidebar {
+  inset: 6px auto 6px 6px;
+  z-index: 4;
+  padding: 0 7px 0 3px;
+  border-radius: 8px;
+  background: var(--solid);
+  box-shadow: var(--shadow-2);
+  translate: 0 0;
+  transition:
+    translate 0.25s cubic-bezier(0, 0, 0, 1),
+    visibility 0s;
+}
+
+[data-compact]:not([data-peek]) > .ld-sidebar {
+  translate: -290px 0;
+  visibility: hidden;
+  transition:
+    translate 0.2s cubic-bezier(0.7, 0, 1, 0.5),
+    visibility 0s 0.2s;
+}
+
+.ld-edge {
+  position: absolute;
+  z-index: 3;
+  inset: 0 auto 0 0;
+  width: 26px;
+}
+
+/* The handle on the window's edge (zen-fluent.compact-edge-hint). */
+.ld-edge::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: calc(50% - 28px);
+  width: 4px;
+  height: 56px;
+  border-radius: 2px;
+  background: var(--text-3);
+}
+
+[data-peek] > .ld-edge {
+  visibility: hidden;
+}
+
+.ld-toolbar,
+.ld-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 32px;
+  margin-inline: -4px;
+}
+
+.ld-foot {
+  margin-top: auto;
+}
+
+.is-turning {
+  animation: ld-turn 0.5s cubic-bezier(0, 0, 0, 1);
+}
+
+@keyframes ld-turn {
+  from {
+    rotate: -360deg;
+  }
+}
+
+.ld-window .ld-url {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  margin-top: 6px;
+  padding: 0 28px 0 10px;
+  border-radius: var(--radius-control);
+  background: var(--fill-control);
+  box-shadow:
+    inset 0 0 0 1px var(--stroke-1),
+    inset 0 -1px 0 var(--stroke-field);
+  color: var(--text-2);
+}
+
+.ld-window .ld-url:hover {
+  background: var(--fill-control-hover);
+}
+
+[data-style="edge"] .ld-url {
+  height: 32px;
+  margin-block: 8px 2px;
+  border-radius: 16px;
+  background: var(--edge-field);
+  box-shadow: inset 0 0 0 1px var(--stroke-1);
+}
+
+.ld-essentials {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--tile-gap);
+  margin-top: 8px;
+}
+
+.ld-window .ld-essential {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  height: var(--tile);
+  border-radius: var(--radius-tile);
+  background: var(--fill-card);
+  box-shadow: inset 0 0 0 1px var(--stroke-1);
+}
+
+.ld-essential .ld-glyph,
+.ld-essential svg {
+  position: relative;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+}
+
+.ld-window .ld-essential:hover {
+  background: var(--fill-control-hover);
+}
+
+.ld-essential::before,
+.ld-essential::after {
+  content: "";
+  position: absolute;
+  transition:
+    scale var(--fast) cubic-bezier(0, 0, 0, 1),
+    opacity var(--fast);
+}
+
+/* The mark of the selected one, then its glow. */
+.ld-essential::before {
+  z-index: 1;
+  bottom: 2px;
+  left: calc(50% - 8px);
+  width: 16px;
+  height: 3px;
+  border-radius: 1.5px;
+  background: var(--accent-ui);
+  scale: 0 1;
+  opacity: 0;
+}
+
+.ld-essential[aria-pressed="true"]::before {
+  scale: 1;
+  opacity: 1;
+}
+
+.ld-essential::after {
+  inset: -30%;
+  background: radial-gradient(closest-side, var(--brand), transparent);
+  opacity: 0;
+}
+
+[data-mark="glow"] .ld-essential[aria-pressed="true"]::after {
+  opacity: 0.4;
+}
+
+[data-mark="indicator"] .ld-essential {
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-mark="indicator"] .ld-essential:is(:hover, [aria-pressed="true"]) {
+  background: var(--fill-selected);
+  box-shadow: inset 0 0 0 1px var(--stroke-1);
+}
+
+[data-mark="indicator"] .ld-essential::before {
+  background: var(--brand);
+}
+
+[data-mark="arc"] .ld-essential::before,
+[data-style="edge"] .ld-essential::before,
+[data-style="edge"] .ld-essential::after {
+  display: none;
+}
+
+[data-mark="arc"] .ld-essential[aria-pressed="true"] {
+  border: 2px solid var(--brand);
+  background: color-mix(in srgb, var(--brand) 14%, var(--fill-control));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 35%),
+    inset 0 -3px 0 color-mix(in srgb, var(--brand), black 35%);
+}
+
+[data-mark="side"] .ld-essential::before {
+  inset: calc(50% - 8px) auto auto 2px;
+  width: 3px;
+  height: 16px;
+  scale: 1 0;
+}
+
+[data-mark="side"] .ld-essential[aria-pressed="true"] {
+  background: var(--fill-selected);
+}
+
+[data-mark="side"] .ld-essential[aria-pressed="true"]::before {
+  scale: 1;
+}
+
+[data-running] .ld-essential[data-open]:not([aria-pressed="true"])::before {
+  inset: auto auto 3px calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--text-3);
+  scale: 1;
+  opacity: 1;
+}
+
+[data-style="edge"] .ld-essential {
+  background: var(--edge-tile);
+  box-shadow: none;
+}
+
+[data-style="edge"] .ld-essential[aria-pressed="true"] {
+  background: var(--edge-raised);
+  box-shadow: var(--shadow-1);
+}
+
+.ld-space {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin-top: 8px;
+  padding-left: 6px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ld-space i {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #ffcf5c, #ff7a59);
+}
+
+.ld-row {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--row);
+  border-radius: var(--radius-control);
+  font-size: var(--font-tab);
+}
+
+.ld-row:hover {
+  background: var(--fill-hover);
+}
+
+.ld-window .ld-newtab {
+  gap: 10px;
+  margin-bottom: 4px;
+  padding-left: 9px;
+  color: var(--text-2);
+}
+
+.ld-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+
+.ld-tab[data-selected] {
+  background: var(--fill-selected);
+}
+
+.ld-tab[data-split]:not([data-selected]) {
+  box-shadow: inset 0 0 0 1px var(--stroke-line);
+}
+
+.ld-tab::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 8px);
+  left: 0;
+  width: 3px;
+  height: 16px;
+  border-radius: 1.5px;
+  background: var(--accent-ui);
+  scale: 1 0;
+  transition: scale 0.25s cubic-bezier(0, 0, 0, 1);
+}
+
+.ld-tab[data-selected]::before {
+  scale: 1;
+}
+
+[data-style="edge"] .ld-tab::before {
+  display: none;
+}
+
+[data-style="edge"] .ld-tab[data-selected] {
+  background: var(--edge-raised);
+  box-shadow: var(--shadow-1);
+}
+
+.ld-window .ld-tab__main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  align-self: stretch;
+  min-width: 0;
+  padding-left: 9px;
+  border-radius: inherit;
+}
+
+.ld-tab[data-asleep] .ld-tab__main > * {
+  opacity: 0.65;
+}
+
+.ld-window .ld-tab__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-inline: 2px 14px;
+  border-radius: var(--radius-control);
+  color: var(--text-2);
+  opacity: 0;
+}
+
+.ld-tab:is(:hover, :focus-within, [data-selected]) .ld-tab__close {
+  opacity: 1;
+}
+
+.ld-window .ld-tab__close:hover {
+  background: var(--fill-hover);
+}
+
+/* ---------- Page ---------- */
+
+.ld-content {
+  position: absolute;
+  inset: 9px 0 0 254px;
+  display: flex;
+  gap: 8px;
+}
+
+.ld-content[data-split],
+[data-style="edge"] > .ld-content {
+  right: 4px;
+  bottom: 4px;
+}
+
+.ld-content[data-split] {
+  right: 8px;
+  bottom: 8px;
+}
+
+[data-compact] > .ld-content {
+  inset: 0;
+}
+
+[data-compact] > .ld-content[data-split] {
+  inset: 8px;
+}
+
+/* The dot on the page's top edge is placed from the window's top. */
+.ld-content > .hotspot {
+  margin-top: -11px;
+}
+
+.ld-page {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 8px 0 0;
+  box-shadow: 0 0 0 1px var(--stroke-line);
+  container-type: size;
+}
+
+:is([data-split], [data-style="edge"] > .ld-content) > .ld-page {
+  border-radius: 8px;
+}
+
+[data-compact] > .ld-content:not([data-split]) > .ld-page {
+  border-radius: 0;
+}
+
+.ld-page.is-active {
+  box-shadow: 0 0 0 2px var(--accent-ui);
+}
+
+.ld-content[data-split] > .ld-page:not(.is-active) {
+  cursor: pointer;
+}
+
+[data-narrow] > .ld-content[data-split] {
+  flex-direction: column;
+}
+
+.ld-site {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+  color: #1d1b2e;
+  color-scheme: light;
+}
+
+.ld-site p {
+  margin: 0;
+}
+
+.ld-window .ld-site button {
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  text-align: center;
+  padding: 12px 22px;
+  border-radius: 12px;
+  background: #1d1b2e;
+  color: #f6f1ea;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ld-window .ld-site button:hover {
+  background: #34314c;
+}
+
+.ld-window .ld-site button:focus-visible {
+  outline: 3px solid #0078d4;
+  outline-offset: 2px;
+}
+
+.ld-aurora {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #f6f1ea;
+}
+
+.ld-aurora__nav {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 28px;
+  font-size: 18px;
+}
+
+.ld-aurora__nav .ld-favicon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.ld-aurora__title {
+  max-width: 13em;
+  margin-block: 6cqh 32px !important;
+  padding-inline: 20px;
+  font-size: clamp(26px, 7.6cqw, 78px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.ld-aurora__title em {
+  font-style: normal;
+  background: linear-gradient(
+    transparent 56%,
+    #9ff0d4 56% 92%,
+    transparent 92%
+  );
+}
+
+.ld-aurora img {
+  flex: 1;
+  width: calc(100% - 56px);
+  min-height: 0;
+  margin-top: 40px;
+  border-radius: 32px 32px 0 0;
+  object-fit: cover;
+}
+
+.ld-map {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background:
+    radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 62% 18%, #fff, transparent),
+    radial-gradient(2px 2px at 78% 64%, #cfe8ff, transparent),
+    radial-gradient(1.5px 1.5px at 34% 76%, #fff, transparent),
+    radial-gradient(2px 2px at 48% 44%, #ffe9c4, transparent),
+    radial-gradient(50% 30% at 50% 100%, rgb(63 214 168 / 60%), transparent),
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      transparent 0 79px,
+      rgb(255 255 255 / 14%) 79px 80px
+    ),
+    #10133a;
+  color: #fff;
+  font-size: clamp(20px, 4cqw, 34px);
+  font-weight: 600;
+  text-align: center;
+}
+
+.ld-window .ld-map button {
+  background: #fff;
+  color: #10133a;
+}
+
+.ld-window .ld-map button:hover {
+  background: #dfe6ff;
+}
+
+.ld-article,
+.ld-search {
+  padding: 36px max(24px, 8cqw);
+}
+
+.ld-article__title {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #c8ccd1;
+  font:
+    400 clamp(24px, 4cqw, 34px) / 1.2 Georgia,
+    serif;
+}
+
+.ld-article img {
+  float: right;
+  width: 36%;
+  aspect-ratio: 4 / 3;
+  margin: 18px 0 18px 24px;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+.ld-lines {
+  overflow: hidden;
+  padding-top: 20px;
+}
+
+.ld-lines i {
+  display: block;
+  height: 10px;
+  margin-bottom: 18px;
+  border-radius: 5px;
+  background: #e4e7eb;
+}
+
+.ld-lines i:nth-child(3n) {
+  width: 64%;
+}
+
+.ld-lines i:nth-child(4n) {
+  width: 82%;
+}
+
+.ld-search__query {
+  overflow-wrap: anywhere;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ld-search__query + p {
+  margin-top: 8px;
+  color: #5c6470;
+}
+
+.ld-app {
+  background: #f5f6f8;
+}
+
+.ld-app__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding-inline: 24px;
+  background: color-mix(in srgb, var(--brand) 80%, black);
+  color: #fff;
+  font-size: 17px;
+}
+
+.ld-app__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 20px;
+  padding: 24px;
+}
+
+.ld-app__grid i {
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--brand) 26%, #fff),
+    #e6e9ee
+  );
+}
+
+/* ---------- URL bar, open ---------- */
+
+.ld-smoke {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  background: var(--smoke);
+}
+
+.ld-flyout {
+  position: absolute;
+  z-index: 6;
+  top: 22%;
+  left: 50%;
+  width: min(720px, calc(100% - 32px));
+  padding-bottom: 6px;
+  translate: -50% 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--floating);
+  box-shadow: var(--shadow-2);
+}
+
+[data-style="edge"] .ld-flyout {
+  border-radius: 24px;
+}
+
+.ld-flyout__field {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 58px;
+  margin-bottom: 6px;
+  padding-inline: 20px;
+  border-bottom: 2px solid var(--accent-ui);
+  color: var(--text-2);
+}
+
+.ld-flyout input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  /* 16px on screen at 80%: iOS does not zoom on the field. */
+  font-size: 20px;
+  user-select: text;
+}
+
+.ld-flyout input::placeholder {
+  color: var(--text-3);
+  opacity: 1;
+}
+
+.ld-window .ld-result {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: calc(100% - 8px);
+  height: 44px;
+  margin-inline: 4px;
+  padding-inline: 16px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+}
+
+.ld-window .ld-result:is(:hover, :focus-visible, .is-first) {
+  background: var(--fill-selected);
+}
+
+.ld-result.is-first::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 3px;
+  height: 16px;
+  border-radius: 1.5px;
+  background: var(--accent-ui);
+}
+
+.ld-result small {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+/* ---------- Library ---------- */
+
+.ld-library {
+  position: absolute;
+  z-index: 5;
+  inset: 9px auto 9px 254px;
+  display: flex;
+  flex-direction: column;
+  width: min(340px, calc(100% - 262px));
+  min-width: 300px;
+  padding: 12px 16px;
+  overflow: hidden auto;
+  border-radius: 8px;
+  background: var(--solid);
+  box-shadow: var(--shadow-2);
+}
+
+[data-narrow] > .ld-library {
+  inset: 9px 9px 45px;
+  width: auto;
+}
+
+.ld-library__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+}
+
+.ld-label {
+  margin: 16px 0 6px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ld-presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.ld-choice {
+  display: flex;
+  gap: 6px;
+}
+
+.ld-window :is(.ld-presets button, .ld-choice__item) {
+  flex: 1;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: var(--radius-control);
+  background: var(--fill-control);
+  box-shadow: inset 0 0 0 1px var(--stroke-1);
+  text-align: center;
+}
+
+.ld-window :is(.ld-presets button, .ld-choice__item):hover {
+  background: var(--fill-control-hover);
+}
+
+.ld-window :is(.ld-presets button, .ld-choice__item)[aria-pressed="true"] {
+  background: var(--accent-ui);
+  color: var(--on-accent-ui);
+}
+
+/* ---------- Settings, in the Library and under the window ---------- */
+
+.ld-swatches {
+  display: flex;
+  gap: 8px;
+}
+
+.live-demo .ld-swatches button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
+  cursor: pointer;
+}
+
+.live-demo .ld-swatches button[aria-pressed="true"] {
+  outline: 2px solid var(--swatch);
+  outline-offset: 2px;
+}
+
+.live-demo .ld-swatches button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.ld-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+  margin-top: 20px;
+}
+
+.ld-controls .segmented__item[aria-pressed="true"] {
+  background: var(--pressed);
+}
+
+:root[data-theme="light"] .ld-controls .segmented__item[aria-pressed="true"] {
+  background: var(--surface-strong);
+}
+
+.ld-controls__end {
+  display: flex;
+  gap: 4px;
+}
+
+.live-demo .browser__hint {
+  display: block;
+  max-width: 680px;
+  margin-inline: auto;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.live-demo .browser__hint svg {
+  vertical-align: -4px;
+}
+
+/* ---------- Cards ---------- */
+
+.live-demo .hotspot-popup {
+  z-index: 8;
+}
+
+.live-demo .hotspot-popup--up {
+  top: calc(var(--y) + 28px);
+  bottom: auto;
+  translate: 0 -100%;
+  animation: none;
+}
+
+.ld-try {
+  margin-top: 12px;
+}
+
+.live-demo .hotspot-popup__foot {
+  margin-top: 10px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ld-flyout,
+  .ld-library {
+    animation: ld-in var(--fast) cubic-bezier(0, 0, 0, 1);
+  }
+
+  .ld-smoke {
+    animation: ld-fade var(--fast) linear;
+  }
+}
+
+@keyframes ld-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes ld-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The card docks under the browser (styles.css). */
+@media (max-width: 640px) {
+  .live-demo .hotspot-popup {
+    margin-top: 12px;
+    translate: none;
+  }
+
+  .ld-window .hotspot {
+    --size: 22px;
+  }
+
+  .ld-controls .segmented {
+    width: 100%;
+  }
+
+  .ld-controls .segmented__item {
+    flex: 1;
+    padding-inline: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-demo *,
+  .live-demo *::before,
+  .live-demo *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* A picture of a window, in its own colors; its controls stay readable. */
+@media (forced-colors: active) {
+  .ld-window,
+  .ld-swatches {
+    forced-color-adjust: none;
+  }
+}
