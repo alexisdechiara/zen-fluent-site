@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!assets/|shots/|compare/|favicon).*)",
+      "source": "/((?!assets/|shots/|compare/|films/|favicon).*)",
       "destination": "/index.html"
     }
   ],
@@ -20,7 +20,7 @@
       ]
     },
     {
-      "source": "/(shots|compare)/(.*)",
+      "source": "/(shots|compare|films)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

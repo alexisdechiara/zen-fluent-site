@@ -9,8 +9,9 @@ export interface ComparePair {
 
 /**
  * Screenshots for the before / after slider (public/compare/). Both images
- * of a pair must show the same window at the same size. Taken on Zen 1.24b
- * (Linux, no Mica): only the mod's CSS differs between the two.
+ * of a pair must show the same window at the same size. Taken on Zen 1.28b
+ * and Zen Fluent 0.5.2, headless (no Mica, its solid color instead): only the
+ * mod differs between the two.
  */
 export const compare: Partial<Record<Theme, ComparePair>> & {
   light: ComparePair;

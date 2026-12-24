@@ -1,12 +1,11 @@
 import {
   ArchiveArrowBack24Regular,
+  ArrowDownload24Regular,
   Apps24Regular,
-  CheckmarkCircle16Filled,
   ColorBackground24Regular,
   DocumentText16Regular,
   Open16Regular,
   Search24Regular,
-  Settings24Regular,
   SlideLayout24Regular,
   Sparkle24Regular,
   Timer24Regular,
@@ -15,9 +14,15 @@ import { Link } from "react-router-dom";
 import { Reveal } from "../components/Reveal";
 import { SectionHead } from "../components/SectionHead";
 import { GitHubIcon } from "../components/Icons";
-import { compatibleMods, docsAnchor } from "../data/mods";
-import { DOCS_URL, ENHANCED_URL } from "../data/site";
-import { CopyField } from "../components/CopyField";
+import { LoopToggle } from "../components/LoopToggle";
+import {
+  compatibleMods,
+  conflictingMods,
+  docsAnchor,
+  wholeThemes,
+  type CompatibleMod,
+} from "../data/mods";
+import { docUrl, DOCS_URL } from "../data/site";
 import { FeatureDemo, type DemoScene } from "../components/FeatureDemo";
 import { localize, useLang } from "../i18n";
 
@@ -45,14 +50,14 @@ const showcase: {
   },
   {
     title: "A URL bar that feels like Windows",
-    text: "A WinUI text box with its accent line, or Edge's pill. Floating, it can be white or black, the window's material, your space's color or see-through glass, and the page behind it dims.",
+    text: "A WinUI text box with its accent line, File Explorer's flat field or Edge's pill. Floating, it can be white or black, the window's material, your space's color or see-through glass, and the page behind it dims.",
     image: "urlbar",
     demo: "urlbar",
     alt: "The floating URL bar over a dimmed page",
     doc: "settings/url-bar.md",
     fr: {
       title: "Une barre d'adresse comme sous Windows",
-      text: "Une zone de texte WinUI avec sa ligne d'accent, ou la pilule d'Edge. Flottante, elle peut être blanche ou noire, du matériau de la fenêtre, de la couleur de votre espace ou en verre transparent, et la page derrière s'assombrit.",
+      text: "Une zone de texte WinUI avec sa ligne d'accent, le champ plat de l'Explorateur de fichiers ou la pilule d'Edge. Flottante, elle peut être blanche ou noire, du matériau de la fenêtre, de la couleur de votre espace ou en verre transparent, et la page derrière s'assombrit.",
       alt: "La barre d'adresse flottante sur une page assombrie",
     },
   },
@@ -71,14 +76,14 @@ const showcase: {
   },
   {
     title: "Split view and Glance",
-    text: "Panes with WinUI corners and an accent outline on the active one; Glance opens over a dimmed page with round Acrylic buttons.",
+    text: "Panes with WinUI corners and an accent outline on the active one; Glance opens over a dimmed page with round Acrylic buttons. On Zen 1.27, a split view can be one tile of the Essentials.",
     image: "split",
     demo: "split",
     alt: "Split view with two pages side by side",
     doc: "settings/window-and-menus.md",
     fr: {
       title: "Vue partagée et Glance",
-      text: "Des volets aux coins WinUI avec un contour d'accent sur l'actif ; Glance s'ouvre sur une page assombrie avec des boutons ronds en Acrylic.",
+      text: "Des volets aux coins WinUI avec un contour d'accent sur l'actif ; Glance s'ouvre sur une page assombrie avec des boutons ronds en Acrylic. Avec Zen 1.27, une vue partagée peut former une tuile des Essentials.",
       alt: "La vue partagée avec deux pages côte à côte",
     },
   },
@@ -97,14 +102,14 @@ const showcase: {
   },
   {
     title: "Settings for every part",
-    text: "More than 200 settings in collapsible groups, in Sine's dialog or in Enhanced's own settings page: fills and shapes per component, Essentials, extensions row, animations, and an expert mode.",
+    text: "Fills and shapes per component, Essentials, extensions row, animations, and an expert mode, in Sine's dialog. Enhanced draws them like Windows' Settings app, with ready-made themes, inside Zen's own settings since Zen 1.25.",
     image: "sine",
     demo: "groups",
     alt: "Zen Fluent's settings in Sine",
     doc: "settings/essentials.md",
     fr: {
       title: "Des réglages pour chaque partie",
-      text: "Plus de 200 réglages en groupes repliables, dans la boîte de dialogue de Sine ou dans la page de paramètres d'Enhanced : remplissages et formes par composant, Essentials, rangée d'extensions, animations, et un mode expert.",
+      text: "Remplissages et formes par composant, Essentials, rangée d'extensions, animations, et un mode expert, dans la boîte de dialogue de Sine. Enhanced les dessine comme l'appli Paramètres de Windows, avec des thèmes prêts à l'emploi, dans les paramètres de Zen depuis Zen 1.25.",
       alt: "Les réglages de Zen Fluent dans Sine",
     },
   },
@@ -114,10 +119,10 @@ const enhanced = [
   {
     icon: Search24Regular,
     title: "Command Palette actions",
-    text: "With the Zen Command Palette mod, every Zen Fluent setting, preset and panel from one search box.",
+    text: "With the Zen Command Palette mod, the main settings, the presets and the panels from one search box.",
     fr: {
       title: "Actions de la Command Palette",
-      text: "Avec le mod Zen Command Palette, chaque réglage, thème et panneau de Zen Fluent depuis un seul champ de recherche.",
+      text: "Avec le mod Zen Command Palette, les réglages principaux, les thèmes et les panneaux de Zen Fluent depuis un seul champ de recherche.",
     },
   },
   {
@@ -157,6 +162,15 @@ const enhanced = [
     },
   },
   {
+    icon: ArrowDownload24Regular,
+    title: "Cards in the sidebar",
+    text: "Your downloads, a low battery, the VPN or a private session, where Zen shows its own cards.",
+    fr: {
+      title: "Des cartes dans la barre latérale",
+      text: "Vos téléchargements, une batterie faible, le VPN ou une session privée, là où Zen montre ses propres cartes.",
+    },
+  },
+  {
     icon: ArchiveArrowBack24Regular,
     title: "Tab archive",
     text: "Tabs left alone are archived, ready to come back.",
@@ -166,24 +180,30 @@ const enhanced = [
     },
   },
   {
-    icon: Settings24Regular,
-    title: "A real settings page",
-    text: "Zen Fluent's settings drawn like Windows' Settings app, with themes and Sine's marketplace.",
-    fr: {
-      title: "Une vraie page de paramètres",
-      text: "Les réglages de Zen Fluent dessinés comme l'appli Paramètres de Windows, avec des thèmes et la boutique de Sine.",
-    },
-  },
-  {
     icon: Sparkle24Regular,
     title: "And more",
-    text: "Hover cards, tab notes, a start page, a quick window, PDF and AI tools.",
+    text: "Hover cards, tab notes, a start page, private window tools, PDF and AI tools.",
     fr: {
       title: "Et plus encore",
-      text: "Cartes de survol, notes d'onglets, une page de démarrage, une fenêtre rapide, des outils PDF et IA.",
+      text: "Cartes de survol, notes d'onglets, une page de démarrage, des outils pour les fenêtres privées, les PDF et l'IA.",
     },
   },
 ];
+
+/** The oldest version a listed mod was checked with. */
+const lastChecked = compatibleMods
+  .map((mod) => mod.tested.zenFluent)
+  .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))[0];
+
+const modLink = (mod: CompatibleMod) => (
+  <a
+    key={mod.id}
+    href={`https://github.com/${mod.repo}`}
+    target="_blank"
+    rel="noreferrer">
+    {mod.name}
+  </a>
+);
 
 export function Mods() {
   const { lang, t } = useLang();
@@ -192,10 +212,7 @@ export function Mods() {
       <section className="page-hero">
         <div className="container">
           <h1 className="rise">
-            {t(
-              "Every part of Zen, redrawn",
-              "Chaque partie de Zen, redessinée",
-            )}
+            {t("Features and mods", "Fonctions et mods")}
           </h1>
           <p
             className="page-hero__lead rise"
@@ -221,6 +238,7 @@ export function Mods() {
         id="look"
         aria-label={t("The look", "Le style")}>
         <div className="container showcase">
+          <LoopToggle />
           {showcase.map((entry, i) => {
             const item = localize(entry, lang);
             return (
@@ -232,7 +250,7 @@ export function Mods() {
                   <p>{item.text}</p>
                   <a
                     className="link-arrow"
-                    href={`${DOCS_URL}/${item.doc}`}
+                    href={docUrl(item.doc, lang)}
                     target="_blank"
                     rel="noreferrer">
                     {t("Settings on GitHub", "Les réglages sur GitHub")}{" "}
@@ -255,8 +273,8 @@ export function Mods() {
         <div className="container">
           <SectionHead title="Zen Fluent Enhanced" id="enhanced-title">
             {t(
-              "Optional features on top of the look, in JavaScript. Each one has its own switch and leaves nothing behind when turned off.",
-              "Des fonctions optionnelles en plus du style, en JavaScript. Chacune a son interrupteur et ne laisse rien derrière elle une fois désactivée.",
+              "Optional features on top of the look, in JavaScript. Almost every one has its own switch and leaves nothing behind when turned off.",
+              "Des fonctions optionnelles en plus du style, en JavaScript. Presque chacune a son interrupteur et ne laisse rien derrière elle une fois désactivée.",
             )}
           </SectionHead>
           <div className="enhanced-grid">
@@ -281,28 +299,10 @@ export function Mods() {
                 "Tout ce qu'ajoute Enhanced, avec ses valeurs par défaut",
               )}
             </Link>
+            <Link className="button" to="/docs/install#enhanced">
+              {t("Install Enhanced", "Installer Enhanced")}
+            </Link>
           </p>
-          <Reveal className="enhanced-install">
-            <p>
-              {t(
-                <>
-                  Install it from Sine with this address, then turn on{" "}
-                  <strong>JS from unofficial sources</strong>:
-                </>,
-                <>
-                  Installez-le depuis Sine avec cette adresse, puis activez{" "}
-                  <strong>JS from unofficial sources</strong> :
-                </>,
-              )}
-            </p>
-            <CopyField
-              value={ENHANCED_URL}
-              label={t(
-                "the Zen Fluent Enhanced address",
-                "l'adresse de Zen Fluent Enhanced",
-              )}
-            />
-          </Reveal>
         </div>
       </section>
 
@@ -313,21 +313,13 @@ export function Mods() {
         <div className="container">
           <SectionHead
             title={t(
-              <>
-                Works with{" "}
-                <span className="count-pill">{compatibleMods.length}</span> mods
-                you already use
-              </>,
-              <>
-                Fonctionne avec{" "}
-                <span className="count-pill">{compatibleMods.length}</span> mods
-                que vous utilisez déjà
-              </>,
+              "Works with the mods you already use",
+              "Fonctionne avec les mods que vous utilisez déjà",
             )}
             id="compatible-title">
             {t(
-              "Zen Fluent carries rules for these mods so they blend in. Install any of them from Sine's marketplace.",
-              "Zen Fluent embarque des règles pour que ces mods s'intègrent. Installez-les depuis la boutique de Sine. Leurs descriptions sont en anglais.",
+              `Zen Fluent carries rules for these ${compatibleMods.length} mods so they blend in, last checked with version ${lastChecked}. Install any of them from Sine's marketplace.`,
+              `Zen Fluent embarque des règles pour que ces ${compatibleMods.length} mods s'intègrent, vérifiés en dernier avec la version ${lastChecked}. Installez-les depuis la boutique de Sine. Leurs descriptions sont en anglais.`,
             )}
           </SectionHead>
 
@@ -352,19 +344,14 @@ export function Mods() {
                       {mod.repo}
                     </a>
                   </div>
-                  <span className="status">
-                    <CheckmarkCircle16Filled />{" "}
-                    {mod.status === "partial"
-                      ? t("Works, with a limit", "Fonctionne, avec une limite")
-                      : t("Works", "Fonctionne")}
-                  </span>
-                </div>
-                <p className="compat-card__summary">{mod.summary}</p>
-                <p className="compat-card__tested">
-                  {t(
-                    `Checked with Zen Fluent ${mod.tested.zenFluent} and ${mod.name} ${mod.tested.version}`,
-                    `Vérifié avec Zen Fluent ${mod.tested.zenFluent} et ${mod.name} ${mod.tested.version}`,
+                  {mod.status === "partial" && (
+                    <span className="status">
+                      {t("With a limit", "Avec une limite")}
+                    </span>
                   )}
+                </div>
+                <p className="compat-card__summary" lang="en">
+                  {mod.summary}
                 </p>
                 <div className="compat-card__links">
                   <a
@@ -384,10 +371,33 @@ export function Mods() {
               </Reveal>
             ))}
           </ul>
+          <div className="clashes">
+            <h3>{t("Do not combine", "À ne pas combiner")}</h3>
+            <dl>
+              <div>
+                <dt>
+                  {t(
+                    "These draw the same part of Zen: some of it looks wrong.",
+                    "Ils dessinent la même partie de Zen : une partie s'affiche mal.",
+                  )}
+                </dt>
+                <dd>{conflictingMods.map(modLink)}</dd>
+              </div>
+              <div>
+                <dt>
+                  {t(
+                    "Whole themes replace Zen's look, as Zen Fluent does: keep one.",
+                    "Les thèmes entiers remplacent le style de Zen, comme Zen Fluent : gardez-en un seul.",
+                  )}
+                </dt>
+                <dd>{wholeThemes.map(modLink)}</dd>
+              </div>
+            </dl>
+          </div>
           <p className="fine-print">
             {t(
-              "A mod not listed has not been checked yet: it may work fine. Zen Fluent Enhanced's settings page shows the whole marketplace with each mod's status.",
-              "Un mod absent de la liste n'a pas encore été vérifié : il fonctionne peut-être très bien. La page de paramètres de Zen Fluent Enhanced montre toute la boutique avec l'état de chaque mod.",
+              "Any other mod has not been checked yet: it may work fine. Zen Fluent Enhanced's settings page shows Sine's marketplace with each mod's status.",
+              "Tout autre mod n'a pas encore été vérifié : il fonctionne peut-être très bien. La page de paramètres de Zen Fluent Enhanced montre la boutique de Sine avec l'état de chaque mod.",
             )}
           </p>
         </div>

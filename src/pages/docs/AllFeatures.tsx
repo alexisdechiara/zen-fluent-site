@@ -7,17 +7,15 @@ import {
   Search20Regular,
   Sparkle20Regular,
 } from "@fluentui/react-icons";
-import { CopyField } from "../../components/CopyField";
 import { ModBadge } from "../../components/ModBadge";
 import {
-  countOf,
+  allFeatures,
+  matchesFeature,
   featureGroups,
   featureId,
-  totalWithEnhanced,
   type Feature,
   type Mod,
 } from "../../data/features";
-import { ENHANCED_URL, REPO } from "../../data/site";
 import { localize, useLang } from "../../i18n";
 import { Breadcrumb, DocsHeader, DocsPage, DocsPager } from "./parts";
 
@@ -52,11 +50,16 @@ function FeatureRow({
             {t("Next release", "Prochaine version")}
           </span>
         )}
+        {feature.note && (
+          <span className="note-badge">
+            {t(feature.note.en, feature.note.fr)}
+          </span>
+        )}
       </div>
       <p>{feature.text}</p>
-      {(feature.mod === "enhanced" || feature.keys) && (
+      {(feature.on !== undefined || feature.keys) && (
         <div className="feature-row__meta">
-          {feature.mod === "enhanced" && (
+          {feature.on !== undefined && (
             <span className={`default${feature.on ? " is-on" : ""}`}>
               <span className="default__dot" aria-hidden />
               {feature.on
@@ -87,17 +90,14 @@ export function AllFeatures() {
   };
 
   const groups = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = query.trim();
     return featureGroups
       .map((group) => ({
         ...group,
         features: group.features.filter(
           (f) =>
             (filter === "all" || f.mod === filter) &&
-            (!q ||
-              `${f.name} ${f.text} ${f.fr.name} ${f.fr.text}`
-                .toLowerCase()
-                .includes(q)),
+            (!q || matchesFeature(f, q)),
         ),
       }))
       .filter((group) => group.features.length > 0);
@@ -130,8 +130,7 @@ export function AllFeatures() {
           <Code20Regular className="mods-legend__icon" aria-hidden />
           <div>
             <h2>
-              <ModBadge mod="core" /> {countOf("core")}{" "}
-              {t("features", "fonctions")}
+              <ModBadge mod="core" />
             </h2>
             <p>
               {t(
@@ -139,32 +138,20 @@ export function AllFeatures() {
                 "Le style, en pur CSS. Il s'applique dès que Sine l'installe, sous Windows, Linux et macOS, et chaque partie a ses réglages.",
               )}
             </p>
-            <CopyField
-              value={REPO}
-              label={t("the Zen Fluent address", "l'adresse de Zen Fluent")}
-            />
           </div>
         </section>
         <section className="mods-legend__item">
           <Sparkle20Regular className="mods-legend__icon" aria-hidden />
           <div>
             <h2>
-              <ModBadge mod="enhanced" /> {totalWithEnhanced}{" "}
-              {t("features", "fonctions")}
+              <ModBadge mod="enhanced" />
             </h2>
             <p>
               {t(
-                `Everything in Zen Fluent, which it installs with it, plus ${countOf("enhanced")} extras for what CSS cannot do. Each extra has its own switch; those that change Zen the most start off.`,
-                `Tout Zen Fluent, qu'il installe avec lui, plus ${countOf("enhanced")} extras pour ce que le CSS ne sait pas faire. Chaque extra a son interrupteur ; ceux qui changent le plus Zen sont désactivés au départ.`,
+                `Everything in Zen Fluent, which it installs with it, plus extras for what CSS cannot do. Almost every extra has its own switch; those that change Zen the most start off.`,
+                `Tout Zen Fluent, qu'il installe avec lui, plus des extras pour ce que le CSS ne sait pas faire. Presque chaque extra a son interrupteur ; ceux qui changent le plus Zen sont désactivés au départ.`,
               )}
             </p>
-            <CopyField
-              value={ENHANCED_URL}
-              label={t(
-                "the Zen Fluent Enhanced address",
-                "l'adresse de Zen Fluent Enhanced",
-              )}
-            />
           </div>
         </section>
       </div>
@@ -172,14 +159,13 @@ export function AllFeatures() {
       <div className="docs__toolbar">
         <div
           className="segmented"
-          role="radiogroup"
+          role="group"
           aria-label={t("Show features of", "Afficher les fonctions de")}>
           {filters.map((f) => (
             <button
               key={f.value}
               type="button"
-              role="radio"
-              aria-checked={filter === f.value}
+              aria-pressed={filter === f.value}
               className="segmented__item"
               onClick={() => setFilter(f.value)}>
               {t(f.label[0], f.label[1])}
@@ -249,12 +235,14 @@ export function AllFeatures() {
         ))
       )}
 
-      <p className="docs-note">
-        {t(
-          "“Next release” features are on the development branch and come with the next version.",
-          "Les fonctions « Prochaine version » sont sur la branche de développement et arrivent avec la prochaine version.",
-        )}
-      </p>
+      {allFeatures.some((f) => f.next) && (
+        <p className="docs-note">
+          {t(
+            "“Next release” features are on the development branch and come with the next version.",
+            "Les fonctions « Prochaine version » sont sur la branche de développement et arrivent avec la prochaine version.",
+          )}
+        </p>
+      )}
 
       <DocsPager current="/docs/features" />
     </DocsPage>

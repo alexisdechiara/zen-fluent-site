@@ -1,3 +1,4 @@
+import { shot } from "../shot";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ChevronLeft16Filled,
@@ -33,6 +34,8 @@ export function CompareSlider({
   const { t } = useLang();
   const [dragging, setDragging] = useState(false);
   const [touched, setTouched] = useState(false);
+  /** Where a finger landed, until it says whether it drags or scrolls. */
+  const landed = useRef<{ x: number; y: number } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
   const moveTo = useCallback((clientX: number) => {
@@ -99,6 +102,10 @@ export function CompareSlider({
       }
       onPointerDown={(e) => {
         if (e.button !== 0) return;
+        if (e.pointerType === "touch") {
+          landed.current = { x: e.clientX, y: e.clientY };
+          return;
+        }
         e.preventDefault();
         setTouched(true);
         setDragging(true);
@@ -106,10 +113,31 @@ export function CompareSlider({
         rootRef.current
           ?.querySelector<HTMLInputElement>("input")
           ?.focus({ preventScroll: true });
+      }}
+      // A finger moving up or down scrolls the page (touch-action: pan-y);
+      // only a tap or a sideways move takes the handle.
+      onPointerMove={(e) => {
+        const from = landed.current;
+        if (!from || dragging) return;
+        const dx = Math.abs(e.clientX - from.x);
+        if (dx < 6 || dx < Math.abs(e.clientY - from.y)) return;
+        landed.current = null;
+        setTouched(true);
+        setDragging(true);
+        moveTo(e.clientX);
+      }}
+      onPointerUp={(e) => {
+        if (!landed.current) return;
+        landed.current = null;
+        setTouched(true);
+        moveTo(e.clientX);
+      }}
+      onPointerCancel={() => {
+        landed.current = null;
       }}>
       <img
         className="compare__img"
-        src={after.src}
+        {...shot(after.src, "(max-width: 1200px) 100vw, 1200px")}
         alt={after.alt}
         width={width}
         height={height}
@@ -119,7 +147,7 @@ export function CompareSlider({
       <div className="compare__before" aria-hidden="false">
         <img
           className="compare__img"
-          src={before.src}
+          {...shot(before.src, "(max-width: 1200px) 100vw, 1200px")}
           alt={before.alt}
           width={width}
           height={height}

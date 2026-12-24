@@ -18,14 +18,6 @@ const ThemeContext = createContext<{
   toggle: () => {},
 });
 
-function read(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
 function save(key: string, value: string) {
   try {
     localStorage.setItem(key, value);
@@ -34,32 +26,13 @@ function save(key: string, value: string) {
   }
 }
 
-function readSaved(): Theme | null {
-  const saved = read("zf-theme");
-  return saved === "light" || saved === "dark" ? saved : null;
-}
-
-const media = () => window.matchMedia("(prefers-color-scheme: dark)");
-
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(
-    () =>
-      (document.documentElement.dataset.theme as Theme) ??
-      (media().matches ? "dark" : "light"),
+    () => (document.documentElement.dataset.theme as Theme) ?? "dark",
   );
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
-
-  // Follow the system until the visitor picks a theme.
-  useEffect(() => {
-    const query = media();
-    const onChange = () => {
-      if (!readSaved()) setTheme(query.matches ? "dark" : "light");
-    };
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  }, []);
 
   // The new look grows from the button clicked (motion.ts).
   const toggle = useCallback(

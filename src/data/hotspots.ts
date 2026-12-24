@@ -1,128 +1,132 @@
-import { DOCS_URL } from "./site";
+import type { Mod } from "./features";
+
+/** What the button of a card does in the live demo. */
+export type HotspotId =
+  | "compact"
+  | "toolbar"
+  | "urlbar"
+  | "essentials"
+  | "tabs"
+  | "page"
+  | "material"
+  | "settings";
 
 export interface Hotspot {
-  id: string;
-  /** Position on the 1280 × 800 screenshot, in percent. */
-  x: number;
-  y: number;
+  id: HotspotId;
+  mod: Mod;
   title: string;
   text: string;
-  tag: string;
-  href: string;
-  fr: { title: string; text: string; tag: string };
+  /** The button that plays the feature in the demo. */
+  action: string;
+  /** Its page in the mod's docs. */
+  doc: string;
+  fr: { title: string; text: string; action: string };
 }
 
+/** The dots of the live demo, in the order of Previous and Next. */
 export const hotspots: Hotspot[] = [
   {
-    id: "toolbar",
-    x: 15.4,
-    y: 2.6,
-    title: "Animated toolbar icons",
-    text: "WinUI's AnimatedIcon motion on WinUI timings: Back and Forward nudge while pressed, Reload turns once, the Library books hop.",
-    tag: "Animations",
-    href: `${DOCS_URL}/settings/animations.md`,
+    id: "compact",
+    mod: "core",
+    title: "Compact mode, done right",
+    text: "The sidebar hides and the page takes the whole window. Go to the left edge: it slides back over the page, and a small handle shows where it hides.",
+    action: "Hide the sidebar",
+    doc: "settings/sidebar.md",
     fr: {
-      title: "Des icônes animées",
-      text: "Les mouvements AnimatedIcon de WinUI, à son rythme : Précédent et Suivant avancent d'un cran, Actualiser fait un tour, les livres de la Bibliothèque sautillent.",
-      tag: "Animations",
+      title: "Le mode compact, bien fait",
+      text: "La barre latérale se cache et la page prend toute la fenêtre. Allez sur le bord gauche : elle glisse par-dessus la page, et une petite poignée montre où elle se cache.",
+      action: "Cacher la barre latérale",
+    },
+  },
+  {
+    id: "toolbar",
+    mod: "core",
+    title: "Animated Fluent icons",
+    text: "Fluent icons with WinUI's motion: Back and Forward nudge while pressed, Reload turns once. One switch brings Zen's icons back.",
+    action: "Reload the page",
+    doc: "settings/animations.md",
+    fr: {
+      title: "Des icônes Fluent animées",
+      text: "Des icônes Fluent avec les mouvements de WinUI : Précédent et Suivant avancent d'un cran, Actualiser fait un tour. Un interrupteur ramène les icônes de Zen.",
+      action: "Actualiser la page",
     },
   },
   {
     id: "urlbar",
-    x: 13.3,
-    y: 7.6,
-    title: "A URL bar that feels like Windows",
-    text: "A WinUI text box with its accent line, or Edge's pill. Floating, it can be white, black, your space's color or see-through glass.",
-    tag: "URL bar",
-    href: `${DOCS_URL}/settings/url-bar.md`,
+    mod: "core",
+    title: "A URL bar like Windows'",
+    text: "A WinUI text box with its accent line, or Edge's pill. Open, it floats over a dimmed page, with WinUI rows for the results.",
+    action: "Open the URL bar",
+    doc: "settings/url-bar.md",
     fr: {
       title: "Une barre d'adresse comme sous Windows",
-      text: "Une zone de texte WinUI avec sa ligne d'accent, ou la pilule d'Edge. Flottante, elle peut être blanche, noire, de la couleur de votre espace ou en verre transparent.",
-      tag: "Barre d'adresse",
+      text: "Une zone de texte WinUI avec sa ligne d'accent, ou la pilule d'Edge. Ouverte, elle flotte sur la page assombrie, avec des résultats en lignes WinUI.",
+      action: "Ouvrir la barre d'adresse",
     },
   },
   {
     id: "essentials",
-    x: 9.7,
-    y: 16.9,
+    mod: "core",
     title: "Essentials as WinUI cards",
-    text: "Ten ways to mark the selected one, modelled on the Windows taskbar: a glow, an Arc border, a taskbar indicator… and a layout from 2 to 6 per row.",
-    tag: "Essentials",
-    href: `${DOCS_URL}/settings/essentials.md`,
+    text: "Ten ways to mark the selected one, among them a glow, the taskbar's indicator, an Arc border or a side bar.",
+    action: "Try the next mark",
+    doc: "settings/essentials.md",
     fr: {
       title: "Les Essentials en cartes WinUI",
-      text: "Dix façons de marquer celui qui est sélectionné, inspirées de la barre des tâches : un halo, une bordure façon Arc, un indicateur de barre des tâches… et de 2 à 6 par ligne.",
-      tag: "Essentials",
+      text: "Dix façons de marquer celui qui est sélectionné, dont un halo, l'indicateur de la barre des tâches, une bordure façon Arc ou une barre sur le côté.",
+      action: "Essayer la marque suivante",
     },
   },
   {
-    id: "folders",
-    x: 3.8,
-    y: 2.6,
-    title: "Fluent icons everywhere",
-    text: "Toolbar buttons, folders, the Library and spaces take Fluent icons. One switch brings Zen's back.",
-    tag: "Icons",
-    href: `${DOCS_URL}/settings/zones.md`,
+    id: "tabs",
+    mod: "core",
+    title: "Tabs with an accent pill",
+    text: "The selected tab takes WinUI's selection indicator, in your accent color. Unloaded tabs dim until you open them.",
+    action: "Select the next tab",
+    doc: "settings/tabs.md",
     fr: {
-      title: "Des icônes Fluent partout",
-      text: "Les boutons de la barre d'outils, les dossiers, la Bibliothèque et les espaces prennent des icônes Fluent. Un interrupteur ramène celles de Zen.",
-      tag: "Icônes",
+      title: "Des onglets avec une pilule d'accent",
+      text: "L'onglet sélectionné prend l'indicateur de sélection de WinUI, à la couleur de votre accent. Les onglets déchargés s'estompent jusqu'à leur ouverture.",
+      action: "Passer à l'onglet suivant",
     },
   },
   {
     id: "page",
-    x: 19.5,
-    y: 31.3,
-    title: "A framed page",
-    text: "The page sits in a card with WinUI corners and a hairline stroke. Gaps, corners and the compact mode flush are settings.",
-    tag: "Window",
-    href: `${DOCS_URL}/settings/window-and-menus.md`,
+    mod: "core",
+    title: "A framed page, or two",
+    text: "The page sits in a card with WinUI corners. In a split view, each page has its own card and the active one takes the accent.",
+    action: "Split the view",
+    doc: "settings/window-and-menus.md",
     fr: {
-      title: "Une page encadrée",
-      text: "La page est posée dans une carte aux coins WinUI, avec un fin contour. Les marges, les coins et la page bord à bord en mode compact se règlent.",
-      tag: "Fenêtre",
-    },
-  },
-  {
-    id: "tab",
-    x: 1.4,
-    y: 49.3,
-    title: "Tabs with an accent pill",
-    text: "The selected tab gets WinUI's selection indicator, unloaded tabs dim to tertiary text, and the close button shows when you want it.",
-    tag: "Tabs",
-    href: `${DOCS_URL}/settings/tabs.md`,
-    fr: {
-      title: "Des onglets avec une pilule d'accent",
-      text: "L'onglet sélectionné reçoit l'indicateur de sélection de WinUI, les onglets déchargés s'estompent, et le bouton de fermeture apparaît quand vous le voulez.",
-      tag: "Onglets",
+      title: "Une page encadrée, ou deux",
+      text: "La page est posée dans une carte aux coins WinUI. En vue partagée, chaque page a sa carte et celle qui est active prend l'accent.",
+      action: "Partager la vue",
     },
   },
   {
     id: "material",
-    x: 9.7,
-    y: 75,
+    mod: "core",
     title: "Mica, Mica Alt or Acrylic",
-    text: "The real Windows 11 materials behind the whole window, tinted like WinUI apps, with your space's colors on top.",
-    tag: "Materials",
-    href: `${DOCS_URL}/settings/appearance.md`,
+    text: "The Windows 11 material behind the whole window, tinted like WinUI apps. The desktop shows through Acrylic the most.",
+    action: "Next material",
+    doc: "settings/appearance.md",
     fr: {
       title: "Mica, Mica Alt ou Acrylic",
-      text: "Les vrais matériaux de Windows 11 derrière toute la fenêtre, teintés comme les applis WinUI, avec les couleurs de votre espace par-dessus.",
-      tag: "Matériaux",
+      text: "Le matériau de Windows 11 derrière toute la fenêtre, teinté comme les applis WinUI. C'est à travers Acrylic que le bureau se voit le plus.",
+      action: "Matériau suivant",
     },
   },
   {
-    id: "spaces",
-    x: 1.6,
-    y: 97.4,
-    title: "Spaces and the Library",
-    text: "The space switcher and Zen's Library as WinUI lists and tabs, with Enhanced's Widgets and Focus as extra sections.",
-    tag: "Sidebar",
-    href: `${DOCS_URL}/settings/sidebar.md`,
+    id: "settings",
+    mod: "enhanced",
+    title: "Quick Settings in the Library",
+    text: "The main settings and one-click presets in Zen's Library: Windows 11, Microsoft Edge, Taskbar, Arc and Compact.",
+    action: "Open Quick Settings",
+    doc: "enhanced.md",
     fr: {
-      title: "Les espaces et la Bibliothèque",
-      text: "Le sélecteur d'espaces et la Bibliothèque de Zen en listes et onglets WinUI, avec les Widgets et la Concentration d'Enhanced en sections de plus.",
-      tag: "Barre latérale",
+      title: "Les Paramètres rapides dans la Bibliothèque",
+      text: "Les réglages principaux et des préréglages en un clic, dans la Bibliothèque de Zen : Windows 11, Microsoft Edge, Barre des tâches, Arc et Compact.",
+      action: "Ouvrir les Paramètres rapides",
     },
   },
 ];

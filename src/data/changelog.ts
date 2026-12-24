@@ -8,9 +8,18 @@ export interface Release {
   version: string;
   date: string;
   sections: { kind: string; html: string; count: number }[];
+  /** What the release is about: the bold lead of its first entries. */
+  news: string[];
 }
 
-marked.use({ gfm: true });
+marked.use({
+  gfm: true,
+  // The file's relative links point into the mod's repository.
+  walkTokens(token) {
+    if (token.type === "link" && !/^(https?:|#)/.test(token.href))
+      token.href = `https://github.com/alexisdechiara/zen-fluent/blob/main/${token.href}`;
+  },
+});
 
 /** Parses Keep a Changelog markdown: `## [x.y.z] - date`, then `### Kind`. */
 function parse(markdown: string): Release[] {
@@ -46,7 +55,16 @@ function parse(markdown: string): Release[] {
         } else merged.push(section);
         return merged;
       }, []);
-    releases.push({ version: head[1], date: head[2] ?? "", sections });
+    const news = body
+      .split(/^- /m)
+      .slice(1)
+      .flatMap((entry) => {
+        const lead = entry.match(/^.{0,40}?\*\*([^*]+)\*\*/)?.[1];
+        return lead ? [lead.replace(/\s+/g, " ").replace(/[.:]$/, "")] : [];
+      })
+      .map((lead) => lead.charAt(0).toUpperCase() + lead.slice(1))
+      .slice(0, 3);
+    releases.push({ version: head[1], date: head[2] ?? "", sections, news });
   }
   return releases;
 }

@@ -79,18 +79,20 @@ function LangPicker() {
         <div
           className="lang-flyout"
           id="lang-flyout"
-          role="menu"
+          role="group"
           aria-label={label}>
           {languages.map((l) => (
             <button
               key={l.id}
               type="button"
-              role="menuitemradio"
-              aria-checked={lang === l.id}
+              aria-pressed={lang === l.id}
               lang={l.id}
               className="lang-flyout__item"
               onClick={(e) => {
                 setOpen(false);
+                rootRef.current
+                  ?.querySelector<HTMLButtonElement>("button")
+                  ?.focus();
                 if (l.id !== lang) setLang(l.id, originOf(e));
               }}>
               {l.label}
@@ -107,6 +109,9 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const rootRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const { t } = useLang();
 
   const links = [
@@ -116,7 +121,7 @@ export function Header() {
     { to: "/changelog", label: t("Changelog", "Nouveautés") },
   ];
 
-  useEffect(() => setOpen(false), [location.pathname]);
+  useEffect(() => setOpen(false), [location.key]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -127,13 +132,26 @@ export function Header() {
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    navRef.current?.querySelector("a")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer);
+    };
   }, [open]);
 
   return (
     <header
+      ref={rootRef}
       className={`site-header${scrolled ? " is-scrolled" : ""}${open ? " is-open" : ""}`}>
       <div className="container site-header__inner">
         <NavLink
@@ -145,6 +163,7 @@ export function Header() {
         </NavLink>
 
         <nav
+          ref={navRef}
           className="site-nav"
           id="site-nav"
           aria-label={t("Main", "Principale")}>
@@ -165,6 +184,7 @@ export function Header() {
           <a
             className="button button--subtle github-link"
             href={REPO_URL}
+            aria-label="GitHub"
             target="_blank"
             rel="noreferrer">
             <GitHubIcon size={16} />
@@ -176,6 +196,7 @@ export function Header() {
             {t("Install", "Installer")}
           </Link>
           <button
+            ref={toggleRef}
             type="button"
             className="icon-button menu-toggle"
             aria-expanded={open}
