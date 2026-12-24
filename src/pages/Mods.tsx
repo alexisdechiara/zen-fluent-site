@@ -2,12 +2,10 @@ import {
   ArchiveArrowBack24Regular,
   ArrowDownload24Regular,
   Apps24Regular,
-  CheckmarkCircle16Filled,
   ColorBackground24Regular,
   DocumentText16Regular,
   Open16Regular,
   Search24Regular,
-  Settings24Regular,
   SlideLayout24Regular,
   Sparkle24Regular,
   Timer24Regular,
@@ -24,8 +22,7 @@ import {
   wholeThemes,
   type CompatibleMod,
 } from "../data/mods";
-import { docUrl, DOCS_URL, ENHANCED_URL } from "../data/site";
-import { CopyField } from "../components/CopyField";
+import { docUrl, DOCS_URL } from "../data/site";
 import { FeatureDemo, type DemoScene } from "../components/FeatureDemo";
 import { localize, useLang } from "../i18n";
 
@@ -105,14 +102,14 @@ const showcase: {
   },
   {
     title: "Settings for every part",
-    text: "More than 150 settings in collapsible groups, in Sine's dialog or in Enhanced's own settings page: fills and shapes per component, Essentials, extensions row, animations, and an expert mode.",
+    text: "Fills and shapes per component, Essentials, extensions row, animations, and an expert mode, in Sine's dialog. Enhanced draws them like Windows' Settings app, with ready-made themes, inside Zen's own settings since Zen 1.25.",
     image: "sine",
     demo: "groups",
     alt: "Zen Fluent's settings in Sine",
     doc: "settings/essentials.md",
     fr: {
       title: "Des réglages pour chaque partie",
-      text: "Plus de 150 réglages en groupes repliables, dans la boîte de dialogue de Sine ou dans la page de paramètres d'Enhanced : remplissages et formes par composant, Essentials, rangée d'extensions, animations, et un mode expert.",
+      text: "Remplissages et formes par composant, Essentials, rangée d'extensions, animations, et un mode expert, dans la boîte de dialogue de Sine. Enhanced les dessine comme l'appli Paramètres de Windows, avec des thèmes prêts à l'emploi, dans les paramètres de Zen depuis Zen 1.25.",
       alt: "Les réglages de Zen Fluent dans Sine",
     },
   },
@@ -183,15 +180,6 @@ const enhanced = [
     },
   },
   {
-    icon: Settings24Regular,
-    title: "A real settings page",
-    text: "Zen Fluent's settings drawn like Windows' Settings app, with themes and Sine's marketplace. On Zen 1.25 and later, in Zen's own settings window.",
-    fr: {
-      title: "Une vraie page de paramètres",
-      text: "Les réglages de Zen Fluent dessinés comme l'appli Paramètres de Windows, avec des thèmes et la boutique de Sine. À partir de Zen 1.25, dans la fenêtre de paramètres de Zen.",
-    },
-  },
-  {
     icon: Sparkle24Regular,
     title: "And more",
     text: "Hover cards, tab notes, a start page, private window tools, PDF and AI tools.",
@@ -201,6 +189,11 @@ const enhanced = [
     },
   },
 ];
+
+/** The oldest version a listed mod was checked with. */
+const lastChecked = compatibleMods
+  .map((mod) => mod.tested.zenFluent)
+  .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))[0];
 
 const modLink = (mod: CompatibleMod) => (
   <a
@@ -219,10 +212,7 @@ export function Mods() {
       <section className="page-hero">
         <div className="container">
           <h1 className="rise">
-            {t(
-              "Every part of Zen, redrawn",
-              "Chaque partie de Zen, redessinée",
-            )}
+            {t("Features and mods", "Fonctions et mods")}
           </h1>
           <p
             className="page-hero__lead rise"
@@ -309,30 +299,10 @@ export function Mods() {
                 "Tout ce qu'ajoute Enhanced, avec ses valeurs par défaut",
               )}
             </Link>
+            <Link className="button" to="/docs/install#enhanced">
+              {t("Install Enhanced", "Installer Enhanced")}
+            </Link>
           </p>
-          <Reveal className="enhanced-install">
-            <p>
-              {t(
-                <>
-                  In Sine's settings, first check{" "}
-                  <strong>Enable installing JS from unofficial sources</strong>,
-                  then install this address and restart Zen:
-                </>,
-                <>
-                  Dans les réglages de Sine, cochez d'abord{" "}
-                  <strong>Enable installing JS from unofficial sources</strong>,
-                  puis installez cette adresse et redémarrez Zen :
-                </>,
-              )}
-            </p>
-            <CopyField
-              value={ENHANCED_URL}
-              label={t(
-                "the Zen Fluent Enhanced address",
-                "l'adresse de Zen Fluent Enhanced",
-              )}
-            />
-          </Reveal>
         </div>
       </section>
 
@@ -343,21 +313,13 @@ export function Mods() {
         <div className="container">
           <SectionHead
             title={t(
-              <>
-                Works with{" "}
-                <span className="count-pill">{compatibleMods.length}</span> mods
-                you already use
-              </>,
-              <>
-                Fonctionne avec{" "}
-                <span className="count-pill">{compatibleMods.length}</span> mods
-                que vous utilisez déjà
-              </>,
+              "Works with the mods you already use",
+              "Fonctionne avec les mods que vous utilisez déjà",
             )}
             id="compatible-title">
             {t(
-              "Zen Fluent carries rules for these mods so they blend in. Install any of them from Sine's marketplace.",
-              "Zen Fluent embarque des règles pour que ces mods s'intègrent. Installez-les depuis la boutique de Sine. Leurs descriptions sont en anglais.",
+              `Zen Fluent carries rules for these ${compatibleMods.length} mods so they blend in, last checked with version ${lastChecked}. Install any of them from Sine's marketplace.`,
+              `Zen Fluent embarque des règles pour que ces ${compatibleMods.length} mods s'intègrent, vérifiés en dernier avec la version ${lastChecked}. Installez-les depuis la boutique de Sine. Leurs descriptions sont en anglais.`,
             )}
           </SectionHead>
 
@@ -382,21 +344,14 @@ export function Mods() {
                       {mod.repo}
                     </a>
                   </div>
-                  <span className="status">
-                    <CheckmarkCircle16Filled />{" "}
-                    {mod.status === "partial"
-                      ? t("Works, with a limit", "Fonctionne, avec une limite")
-                      : t("Works", "Fonctionne")}
-                  </span>
+                  {mod.status === "partial" && (
+                    <span className="status">
+                      {t("With a limit", "Avec une limite")}
+                    </span>
+                  )}
                 </div>
                 <p className="compat-card__summary" lang="en">
                   {mod.summary}
-                </p>
-                <p className="compat-card__tested">
-                  {t(
-                    `Checked with Zen Fluent ${mod.tested.zenFluent} and ${mod.name} ${mod.tested.version}`,
-                    `Vérifié avec Zen Fluent ${mod.tested.zenFluent} et ${mod.name} ${mod.tested.version}`,
-                  )}
                 </p>
                 <div className="compat-card__links">
                   <a

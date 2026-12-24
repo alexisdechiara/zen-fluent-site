@@ -8,8 +8,7 @@ import {
 } from "@fluentui/react-icons";
 import { CopyField } from "../../components/CopyField";
 import { ModBadge } from "../../components/ModBadge";
-import { countOf, totalWithEnhanced } from "../../data/features";
-import { compatibleMods } from "../../data/mods";
+import settings from "../../data/settings.json";
 import {
   docUrl,
   ENHANCED_URL,
@@ -47,8 +46,8 @@ export function Overview() {
       icon: Apps20Regular,
       title: t("All features", "Toutes les fonctions"),
       text: t(
-        `${totalWithEnhanced} features, each with its mod, default and preference.`,
-        `${totalWithEnhanced} fonctions, chacune avec son mod, sa valeur par défaut et sa préférence.`,
+        "Each one with its mod, its default and its preference.",
+        "Chacune avec son mod, sa valeur par défaut et sa préférence.",
       ),
     },
     {
@@ -65,8 +64,8 @@ export function Overview() {
       icon: PuzzlePiece20Regular,
       title: t("Compatible mods", "Mods compatibles"),
       text: t(
-        `${compatibleMods.length} popular Sine mods checked with Zen Fluent.`,
-        `${compatibleMods.length} mods Sine populaires vérifiés avec Zen Fluent.`,
+        "The Sine mods checked with Zen Fluent, and those to avoid.",
+        "Les mods Sine vérifiés avec Zen Fluent, et ceux à éviter.",
       ),
     },
   ];
@@ -151,11 +150,11 @@ export function Overview() {
               </td>
             </tr>
             <tr>
-              <th scope="row">{t("Features", "Fonctions")}</th>
-              <td>{countOf("core")}</td>
+              <th scope="row">{t("Settings", "Réglages")}</th>
+              <td>{settings.core}</td>
               <td>
-                {totalWithEnhanced} ({countOf("core")} + {countOf("enhanced")}{" "}
-                extras)
+                {settings.core + settings.enhanced} ({settings.core} +{" "}
+                {settings.enhanced})
               </td>
             </tr>
             <tr>

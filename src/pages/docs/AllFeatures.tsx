@@ -7,19 +7,15 @@ import {
   Search20Regular,
   Sparkle20Regular,
 } from "@fluentui/react-icons";
-import { CopyField } from "../../components/CopyField";
 import { ModBadge } from "../../components/ModBadge";
 import {
   allFeatures,
-  countOf,
   matchesFeature,
   featureGroups,
   featureId,
-  totalWithEnhanced,
   type Feature,
   type Mod,
 } from "../../data/features";
-import { ENHANCED_URL, REPO } from "../../data/site";
 import { localize, useLang } from "../../i18n";
 import { Breadcrumb, DocsHeader, DocsPage, DocsPager } from "./parts";
 
@@ -134,8 +130,7 @@ export function AllFeatures() {
           <Code20Regular className="mods-legend__icon" aria-hidden />
           <div>
             <h2>
-              <ModBadge mod="core" /> {countOf("core")}{" "}
-              {t("features", "fonctions")}
+              <ModBadge mod="core" />
             </h2>
             <p>
               {t(
@@ -143,32 +138,20 @@ export function AllFeatures() {
                 "Le style, en pur CSS. Il s'applique dès que Sine l'installe, sous Windows, Linux et macOS, et chaque partie a ses réglages.",
               )}
             </p>
-            <CopyField
-              value={REPO}
-              label={t("the Zen Fluent address", "l'adresse de Zen Fluent")}
-            />
           </div>
         </section>
         <section className="mods-legend__item">
           <Sparkle20Regular className="mods-legend__icon" aria-hidden />
           <div>
             <h2>
-              <ModBadge mod="enhanced" /> {totalWithEnhanced}{" "}
-              {t("features", "fonctions")}
+              <ModBadge mod="enhanced" />
             </h2>
             <p>
               {t(
-                `Everything in Zen Fluent, which it installs with it, plus ${countOf("enhanced")} extras for what CSS cannot do. Almost every extra has its own switch; those that change Zen the most start off.`,
-                `Tout Zen Fluent, qu'il installe avec lui, plus ${countOf("enhanced")} extras pour ce que le CSS ne sait pas faire. Presque chaque extra a son interrupteur ; ceux qui changent le plus Zen sont désactivés au départ.`,
+                `Everything in Zen Fluent, which it installs with it, plus extras for what CSS cannot do. Almost every extra has its own switch; those that change Zen the most start off.`,
+                `Tout Zen Fluent, qu'il installe avec lui, plus des extras pour ce que le CSS ne sait pas faire. Presque chaque extra a son interrupteur ; ceux qui changent le plus Zen sont désactivés au départ.`,
               )}
             </p>
-            <CopyField
-              value={ENHANCED_URL}
-              label={t(
-                "the Zen Fluent Enhanced address",
-                "l'adresse de Zen Fluent Enhanced",
-              )}
-            />
           </div>
         </section>
       </div>

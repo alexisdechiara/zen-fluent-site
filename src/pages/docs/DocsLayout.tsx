@@ -16,12 +16,10 @@ import {
 import { ModBadge } from "../../components/ModBadge";
 import {
   allFeatures,
-  featureGroups,
   featureId,
   groupOf,
   matchesFeature,
   matchesText,
-  totalWithEnhanced,
 } from "../../data/features";
 import { docUrl, REPO_URL } from "../../data/site";
 import { localize, useLang } from "../../i18n";
@@ -211,12 +209,6 @@ export function DocsLayout() {
                     <page.icon aria-hidden />
                     <span className="docs-nav__label">
                       {localize(page, lang).title}
-                    </span>
-                    <span className="docs-nav__count">
-                      {page.to === "/docs/features"
-                        ? totalWithEnhanced
-                        : featureGroups.find((g) => page.to.endsWith(g.id))
-                            ?.features.length}
                     </span>
                   </NavLink>
                 ))}

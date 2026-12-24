@@ -8,19 +8,16 @@ import {
 } from "@fluentui/react-icons";
 import { LiveDemo } from "../components/LiveDemo";
 import { DownloadButton } from "../components/DownloadButton";
-import { LoopToggle } from "../components/LoopToggle";
 import { CompareSlider } from "../components/CompareSlider";
 import { CopyField } from "../components/CopyField";
-import { FeatureDemo, type DemoScene } from "../components/FeatureDemo";
-import { FeatureVideo } from "../components/FeatureVideo";
 import { InstallerDemo } from "../components/InstallerDemo";
-import { kindLabel, localize, useLang } from "../i18n";
+import { localize, useLang } from "../i18n";
 import { ModBadge } from "../components/ModBadge";
 import { Reveal } from "../components/Reveal";
 import { releases } from "../data/changelog";
 import { compare } from "../data/compare";
-import { countOf, totalWithEnhanced, type Mod } from "../data/features";
-import { compatibleMods } from "../data/mods";
+import type { Mod } from "../data/features";
+import settings from "../data/settings.json";
 import {
   ENHANCED_URL,
   MICA_URL,
@@ -33,16 +30,6 @@ import {
 } from "../data/site";
 import { useTheme } from "../theme";
 
-/** Changelog counts always read in this order. */
-const kindOrder = [
-  "Added",
-  "Changed",
-  "Fixed",
-  "Removed",
-  "Deprecated",
-  "Security",
-];
-
 /** A heading in two parts: the claim, then what follows it on its own line. */
 function SplitHeading({ lead, rest }: { lead: string; rest: string }) {
   return (
@@ -52,117 +39,54 @@ function SplitHeading({ lead, rest }: { lead: string; rest: string }) {
   );
 }
 
-const highlights: {
-  title: string;
-  text: string;
+/** Zen Fluent as it runs, one capture per place (public/shots). The live demo
+ * and the Features page explain; these show. */
+const gallery: {
   image: string;
-  /** The part of the screenshot the card zooms on. */
-  focus: string;
-  zoom: number;
+  caption: string;
   alt: string;
-  mod: Mod;
   group: string;
-  /** A clip recorded in Zen (public/clips), shown instead of the still. */
-  video?: string;
-  /** A scripted demo built in code (FeatureDemo), shown instead of both. */
-  demo?: DemoScene;
-  fr: { title: string; text: string; alt: string };
+  fr: { caption: string; alt: string };
 }[] = [
   {
-    title: "Mica, Mica Alt or Acrylic",
-    text: "The Windows 11 material behind the whole window, tinted with your space's color.",
-    image: "dark-mica-alt",
-    demo: "materials",
-    focus: "0% 0%",
-    zoom: 3.4,
-    alt: "Zen Fluent with the Mica Alt material in dark mode",
-    fr: {
-      title: "Mica, Mica Alt ou Acrylic",
-      text: "Le matériau de Windows 11 derrière toute la fenêtre, teinté de la couleur de votre espace.",
-      alt: "Zen Fluent avec le matériau Mica Alt en mode sombre",
-    },
-    mod: "core",
+    image: "edge-light",
+    caption: "The Microsoft Edge style",
+    alt: "Zen in the Microsoft Edge style: a pill address bar, white cards for the Essentials and the selected tab",
     group: "look",
+    fr: {
+      caption: "Le style Microsoft Edge",
+      alt: "Zen dans le style Microsoft Edge : barre d'adresse en pilule, cartes blanches pour les Essentials et l'onglet sélectionné",
+    },
   },
   {
-    title: "Or the Microsoft Edge look",
-    text: "A second complete style: Edge's pill address bar, raised tabs and framed page.",
-    image: "edge",
-    demo: "edge",
-    focus: "0% 0%",
-    zoom: 3.4,
-    alt: "Zen Fluent's Microsoft Edge style",
-    fr: {
-      title: "Ou le style Microsoft Edge",
-      text: "Un second style complet : la barre d'adresse en pilule d'Edge, des onglets surélevés et une page encadrée.",
-      alt: "Le style Microsoft Edge de Zen Fluent",
-    },
-    mod: "core",
-    group: "look",
-  },
-  {
-    title: "A URL bar like Windows'",
-    text: "A WinUI text box or a pill; floating, it takes the material, your space's color or glass.",
-    image: "urlbar",
-    demo: "urlbar",
-    focus: "72% 11%",
-    zoom: 1.85,
-    alt: "The floating URL bar over a dimmed page",
-    fr: {
-      title: "Une barre d'adresse comme sous Windows",
-      text: "Une zone de texte WinUI ou une pilule ; flottante, elle prend le matériau, la couleur de votre espace ou du verre.",
-      alt: "La barre d'adresse flottante sur une page assombrie",
-    },
-    mod: "core",
+    image: "urlbar-dark",
+    caption: "The floating URL bar",
+    alt: "The URL bar open over a dimmed page, with its results in WinUI rows",
     group: "urlbar",
+    fr: {
+      caption: "La barre d'adresse flottante",
+      alt: "La barre d'adresse ouverte sur une page assombrie, avec ses résultats en lignes WinUI",
+    },
   },
   {
-    title: "Compact mode, done right",
-    text: "The sidebar slides in over Acrylic and the page fills the whole window.",
-    image: "compact",
-    demo: "compact",
-    focus: "0% 0%",
-    zoom: 2.9,
-    alt: "Compact mode with the sidebar shown on hover",
+    image: "split-light",
+    caption: "Two pages side by side",
+    alt: "A split view of two Wikipedia pages, the active one outlined in the accent color",
+    group: "window",
     fr: {
-      title: "Le mode compact, bien fait",
-      text: "La barre latérale glisse sur un fond Acrylic et la page remplit toute la fenêtre.",
-      alt: "Le mode compact avec la barre latérale affichée au survol",
+      caption: "Deux pages côte à côte",
+      alt: "Une vue partagée de deux pages de Wikipédia, celle qui est active entourée de la couleur d'accent",
     },
-    mod: "core",
-    group: "sidebar",
   },
   {
-    title: "A settings page like Windows Settings",
-    text: "Zen Fluent's settings inside Zen's, with themes, a drawing of the window and Sine's mods.",
-    image: "settings-page",
-    demo: "settings",
-    focus: "83% 17%",
-    zoom: 1.43,
-    alt: "Zen Fluent Enhanced's settings page",
-    fr: {
-      title: "Des paramètres comme ceux de Windows",
-      text: "Les réglages de Zen Fluent dans ceux de Zen, avec des thèmes, un dessin de la fenêtre et les mods de Sine.",
-      alt: "La page de paramètres de Zen Fluent Enhanced",
-    },
-    mod: "enhanced",
+    image: "library-dark",
+    caption: "Quick Settings, in Zen's Library",
+    alt: "Zen's Library open on Enhanced's Quick Settings, with its presets",
     group: "settings",
-  },
-  {
-    title: "Quick Settings and presets",
-    text: "Windows 11, Edge, Taskbar, Arc or Compact in one click, from Zen's Library.",
-    image: "quick-settings",
-    demo: "quick",
-    focus: "0% 0%",
-    zoom: 2.6,
-    alt: "Quick Settings in Zen's Library",
     fr: {
-      title: "Paramètres rapides et thèmes",
-      text: "Windows 11, Edge, Barre des tâches, Arc ou Compact en un clic, depuis la Bibliothèque de Zen.",
-      alt: "Les Paramètres rapides dans la Bibliothèque de Zen",
+      caption: "Les Paramètres rapides, dans la Bibliothèque de Zen",
+      alt: "La Bibliothèque de Zen ouverte sur les Paramètres rapides d'Enhanced, avec ses préréglages",
     },
-    mod: "enhanced",
-    group: "settings",
   },
 ];
 
@@ -191,64 +115,60 @@ const mods: {
     rest: "The whole look, in CSS.",
     text: "It applies as soon as Sine installs it, on Windows, Linux and macOS, and every part of it has its settings.",
     points: [
-      "Mica, Mica Alt and Acrylic",
-      "WinUI 3 or Microsoft Edge style",
+      `${settings.core} settings, each with a default that works`,
       "Your accent, corners and density",
-      "More than 150 settings",
-      "Each area can keep Zen's look",
+      "Any area can keep Zen's own look",
       "Little Zen in four looks",
     ],
     link: "/docs/features?mod=core",
-    linkLabel: `All ${countOf("core")} Zen Fluent features`,
-    image: "zen-corners-violet",
-    alt: "Zen Fluent with Zen's corners and a violet accent",
+    linkLabel: "Zen Fluent's features",
+    image: "acrylic-dark",
+    alt: "Zen Fluent in dark mode, with the Acrylic material and a violet accent",
     fr: {
       lead: "Zen Fluent.",
       rest: "Tout le style, en CSS.",
       text: "Il s'applique dès que Sine l'installe, sous Windows, Linux et macOS, et chaque partie a ses réglages.",
       points: [
-        "Mica, Mica Alt et Acrylic",
-        "Style WinUI 3 ou Microsoft Edge",
+        `${settings.core} réglages, prêts à l'emploi par défaut`,
         "Votre accent, vos coins et votre densité",
-        "Plus de 150 réglages",
         "Chaque zone peut garder le style de Zen",
         "Little Zen en quatre styles",
       ],
-      linkLabel: `Les ${countOf("core")} fonctions de Zen Fluent`,
-      alt: "Zen Fluent avec les coins de Zen et un accent violet",
+      linkLabel: "Les fonctions de Zen Fluent",
+      alt: "Zen Fluent en mode sombre, avec le matériau Acrylic et un accent violet",
     },
   },
   {
     mod: "enhanced",
     lead: "Zen Fluent Enhanced.",
-    rest: `All of the above, and ${countOf("enhanced")} extras.`,
-    text: "Optional, for what CSS cannot do. It installs Zen Fluent with it, and almost every extra has its own switch.",
+    rest: "What CSS cannot do.",
+    text: "Optional features on top of the look. It installs Zen Fluent with it, and almost every extra has its own switch.",
     points: [
-      "A settings page, Quick Settings",
+      `A settings page, and ${settings.enhanced} settings more`,
       "Site color, adaptive accent",
       "Hover cards, Ctrl+Tab as Alt+Tab",
       "Tab archiving, sleeping tabs",
       "Snap layouts, focus sessions",
       "Downloads, VPN and private session cards",
     ],
-    link: "/docs/features",
-    linkLabel: `All ${totalWithEnhanced} Enhanced features`,
-    image: "settings-page",
-    alt: "Zen Fluent Enhanced's settings page in Zen's settings",
+    link: "/docs/features?mod=enhanced",
+    linkLabel: "What Enhanced adds",
+    image: "settings-window",
+    alt: "Zen Fluent Enhanced's page in Zen's settings window",
     fr: {
       lead: "Zen Fluent Enhanced.",
-      rest: `Tout ce qui précède, plus ${countOf("enhanced")} extras.`,
-      text: "Optionnel, pour ce que le CSS ne sait pas faire. Il installe Zen Fluent avec lui, et presque chaque extra a son interrupteur.",
+      rest: "Ce que le CSS ne sait pas faire.",
+      text: "Des fonctions optionnelles en plus du style. Il installe Zen Fluent avec lui, et presque chaque extra a son interrupteur.",
       points: [
-        "Une page de paramètres, les Paramètres rapides",
+        `Une page de paramètres, et ${settings.enhanced} réglages de plus`,
         "Couleur du site, accent adaptatif",
         "Cartes de survol, Ctrl+Tab comme Alt+Tab",
         "Archivage des onglets, onglets en veille",
         "Dispositions d'ancrage, sessions de concentration",
         "Cartes de téléchargement, VPN et session privée",
       ],
-      linkLabel: `Les ${totalWithEnhanced} fonctions d'Enhanced`,
-      alt: "La page de paramètres de Zen Fluent Enhanced dans les paramètres de Zen",
+      linkLabel: "Ce qu'ajoute Enhanced",
+      alt: "La page de Zen Fluent Enhanced dans la fenêtre de paramètres de Zen",
     },
   },
 ];
@@ -301,32 +221,6 @@ export function Home() {
         </div>
       </section>
 
-      <section
-        className="section section--statement"
-        aria-label={t("In short", "En bref")}>
-        <div className="container">
-          <Reveal as="p" className="statement">
-            {t(
-              <>
-                Not a new color scheme. Zen Fluent follows{" "}
-                <mark className="chip chip--accent">WinUI's own rules</mark> for
-                materials, controls, corners and motion in{" "}
-                <mark className="chip">every part of the browser</mark> from the
-                sidebar and tabs to menus, dialogs and Zen's own pages.
-              </>,
-              <>
-                Pas une simple palette de couleurs. Zen Fluent suit{" "}
-                <mark className="chip chip--accent">les règles de WinUI</mark>{" "}
-                pour les matériaux, les contrôles, les coins et le mouvement,
-                dans <mark className="chip">chaque partie du navigateur</mark>,
-                de la barre latérale et des onglets aux menus, aux boîtes de
-                dialogue et aux pages de Zen.
-              </>,
-            )}
-          </Reveal>
-        </div>
-      </section>
-
       {!compareMissing && (
         <section className="section" aria-labelledby="compare-title">
           <div className="container">
@@ -339,8 +233,8 @@ export function Home() {
               </h2>
               <p className="section-head__lead">
                 {t(
-                  "Scroll or drag the handle to compare Zen's default look with Zen Fluent: same window, same tabs, same page.",
-                  "Faites défiler ou glissez la poignée pour comparer le style par défaut de Zen avec Zen Fluent : même fenêtre, mêmes onglets, même page.",
+                  "Not a new color scheme: WinUI's own rules for materials, controls, corners and motion. Drag the handle to compare the same window with and without Zen Fluent.",
+                  "Pas une simple palette de couleurs : les règles de WinUI pour les matériaux, les contrôles, les coins et le mouvement. Glissez la poignée pour comparer la même fenêtre avec et sans Zen Fluent.",
                 )}
               </p>
             </div>
@@ -394,77 +288,40 @@ export function Home() {
         </section>
       )}
 
-      <section className="section" aria-labelledby="features-title">
+      <section className="section" aria-labelledby="gallery-title">
         <div className="container">
           <div className="section-head section-head--split">
-            <h2 id="features-title">
+            <h2 id="gallery-title">
               <SplitHeading
-                lead={t(
-                  "Every part of Zen, redrawn.",
-                  "Chaque partie de Zen, redessinée.",
-                )}
-                rest={t("Down to the details.", "Jusque dans les détails.")}
+                lead={t("Not a mockup.", "Pas une maquette.")}
+                rest={t("Zen, as it runs.", "Zen, tel qu'il tourne.")}
               />
             </h2>
-            <div className="section-head__tools">
-              <LoopToggle />
-              <Link className="button" to="/docs/features">
-                {t(
-                  `All ${totalWithEnhanced} features`,
-                  `Les ${totalWithEnhanced} fonctions`,
-                )}{" "}
-                <ArrowRight16Regular />
-              </Link>
-            </div>
+            <Link className="button" to="/mods">
+              {t("See the features", "Voir les fonctions")}{" "}
+              <ArrowRight16Regular />
+            </Link>
           </div>
-          <ul className="highlights">
-            {highlights.map((entry, i) => {
+          <ul className="gallery">
+            {gallery.map((entry, i) => {
               const item = localize(entry, lang);
               return (
-                <Reveal
-                  as="li"
-                  key={entry.image}
-                  className="highlight"
-                  delay={(i % 3) * 60}>
+                <Reveal as="li" key={entry.image} delay={(i % 2) * 60}>
                   <Link
-                    className="highlight__frame"
-                    to={`/docs/features/${item.group}`}
-                    aria-label={t(
-                      `${item.title}: learn more`,
-                      `${item.title} : en savoir plus`,
-                    )}>
-                    <span
-                      className={`highlight__shot${item.demo ? " highlight__shot--demo" : ""}`}
-                      style={
-                        {
-                          "--focus": item.focus,
-                          "--zoom": item.zoom,
-                        } as React.CSSProperties
-                      }>
-                      {item.demo ? (
-                        <FeatureDemo scene={item.demo} />
-                      ) : item.video ? (
-                        <FeatureVideo
-                          src={item.video}
-                          poster={`/shots/${item.image}.webp`}
-                          alt={item.alt}
-                        />
-                      ) : (
-                        <img
-                          src={`/shots/${item.image}.webp`}
-                          alt={item.alt}
-                          width={1280}
-                          height={800}
-                          loading="lazy"
-                        />
-                      )}
+                    className="gallery__item"
+                    to={`/docs/features/${item.group}`}>
+                    <img
+                      src={`/shots/${item.image}.webp`}
+                      alt={item.alt}
+                      width={1280}
+                      height={800}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span className="gallery__caption">
+                      {item.caption} <ChevronRight16Regular aria-hidden />
                     </span>
                   </Link>
-                  <div className="highlight__text">
-                    <ModBadge mod={item.mod} />
-                    <h3>{item.title}</h3>
-                    <p>{item.text}</p>
-                  </div>
                 </Reveal>
               );
             })}
@@ -511,6 +368,44 @@ export function Home() {
               </Reveal>
             );
           })}
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="latest-title">
+        <div className="container">
+          <div className="section-head section-head--split">
+            <h2 id="latest-title">
+              <SplitHeading
+                lead={t("The latest.", "Les dernières versions.")}
+                rest={t(
+                  "One version for both mods.",
+                  "Une version pour les deux mods.",
+                )}
+              />
+            </h2>
+            <Link className="button" to="/changelog">
+              {t("Changelog", "Nouveautés")} <ArrowRight16Regular />
+            </Link>
+          </div>
+          <ul className="releases-row">
+            {releases.slice(0, 3).map((release) => (
+              <li key={release.version}>
+                <Link
+                  className="release-note"
+                  to={{ pathname: "/changelog", hash: `#v${release.version}` }}>
+                  <time dateTime={release.date}>
+                    {formatDate(release.date)}
+                  </time>
+                  <h3>Version {release.version}</h3>
+                  <ul className="release-note__news" lang="en">
+                    {release.news.map((title) => (
+                      <li key={title}>{title}</li>
+                    ))}
+                  </ul>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -577,8 +472,8 @@ export function Home() {
                   <strong>{t("Your other mods", "Vos autres mods")}</strong>
                   <Link to="/mods#compatible">
                     {t(
-                      `${compatibleMods.length} popular mods checked`,
-                      `${compatibleMods.length} mods populaires vérifiés`,
+                      "Which ones work with it",
+                      "Lesquels fonctionnent avec lui",
                     )}
                   </Link>
                   .
@@ -714,69 +609,6 @@ export function Home() {
               </details>
             </div>
           </Reveal>
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="latest-title">
-        <div className="container">
-          <div className="section-head section-head--split">
-            <h2 id="latest-title">
-              <SplitHeading
-                lead={t("The latest.", "Les dernières versions.")}
-                rest={t(
-                  "One version for both mods.",
-                  "Une version pour les deux mods.",
-                )}
-              />
-            </h2>
-            <Link className="button" to="/changelog">
-              {t("Changelog", "Nouveautés")} <ArrowRight16Regular />
-            </Link>
-          </div>
-          <ul className="releases-row">
-            {releases.slice(0, 3).map((release) => (
-              <li key={release.version}>
-                <Link
-                  className="release-note"
-                  to={{ pathname: "/changelog", hash: `#v${release.version}` }}>
-                  <time dateTime={release.date}>
-                    {formatDate(release.date)}
-                  </time>
-                  <h3>Version {release.version}</h3>
-                  <p>
-                    {[...release.sections]
-                      .sort(
-                        (a, b) =>
-                          kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind),
-                      )
-                      .map((s) => kindLabel(s.kind, s.count, lang))
-                      .join(" · ")}
-                  </p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="closing" aria-labelledby="closing-title">
-        <div className="aurora aurora--closing" aria-hidden />
-        <div className="container closing__inner">
-          <h2 id="closing-title">
-            <SplitHeading
-              lead={t("The Windows 11 look", "Le style de Windows 11")}
-              rest={t("for Zen Browser", "pour Zen Browser")}
-            />
-          </h2>
-          <div className="hero__actions">
-            <DownloadButton
-              className="button--large"
-              label={t("Download for Windows", "Télécharger pour Windows")}
-            />
-            <Link className="button button--large" to="/docs">
-              {t("Read the docs", "Lire la documentation")}
-            </Link>
-          </div>
         </div>
       </section>
     </>

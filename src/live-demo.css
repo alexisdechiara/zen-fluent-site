@@ -609,7 +609,7 @@ button.ld-icon:active:not(:disabled) {
 
 /* The dot on the page's top edge is placed from the window's top. */
 .ld-content > .hotspot {
-  margin-top: -11px;
+  margin-top: -16px;
 }
 
 .ld-page {
@@ -1120,8 +1120,10 @@ button.ld-icon:active:not(:disabled) {
     translate: none;
   }
 
-  .ld-window .hotspot {
-    --size: 22px;
+  .ld-window .ld-tab__close {
+    width: 30px;
+    height: 30px;
+    margin-inline: 0 10px;
   }
 
   .ld-controls .segmented {
