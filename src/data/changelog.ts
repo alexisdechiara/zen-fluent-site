@@ -10,7 +10,14 @@ export interface Release {
   sections: { kind: string; html: string; count: number }[];
 }
 
-marked.use({ gfm: true });
+marked.use({
+  gfm: true,
+  // The file's relative links point into the mod's repository.
+  walkTokens(token) {
+    if (token.type === "link" && !/^(https?:|#)/.test(token.href))
+      token.href = `https://github.com/alexisdechiara/zen-fluent/blob/main/${token.href}`;
+  },
+});
 
 /** Parses Keep a Changelog markdown: `## [x.y.z] - date`, then `### Kind`. */
 function parse(markdown: string): Release[] {

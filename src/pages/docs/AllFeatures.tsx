@@ -10,7 +10,9 @@ import {
 import { CopyField } from "../../components/CopyField";
 import { ModBadge } from "../../components/ModBadge";
 import {
+  allFeatures,
   countOf,
+  matchesFeature,
   featureGroups,
   featureId,
   totalWithEnhanced,
@@ -52,11 +54,16 @@ function FeatureRow({
             {t("Next release", "Prochaine version")}
           </span>
         )}
+        {feature.note && (
+          <span className="note-badge">
+            {t(feature.note.en, feature.note.fr)}
+          </span>
+        )}
       </div>
       <p>{feature.text}</p>
-      {(feature.mod === "enhanced" || feature.keys) && (
+      {(feature.on !== undefined || feature.keys) && (
         <div className="feature-row__meta">
-          {feature.mod === "enhanced" && (
+          {feature.on !== undefined && (
             <span className={`default${feature.on ? " is-on" : ""}`}>
               <span className="default__dot" aria-hidden />
               {feature.on
@@ -87,17 +94,14 @@ export function AllFeatures() {
   };
 
   const groups = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = query.trim();
     return featureGroups
       .map((group) => ({
         ...group,
         features: group.features.filter(
           (f) =>
             (filter === "all" || f.mod === filter) &&
-            (!q ||
-              `${f.name} ${f.text} ${f.fr.name} ${f.fr.text}`
-                .toLowerCase()
-                .includes(q)),
+            (!q || matchesFeature(f, q)),
         ),
       }))
       .filter((group) => group.features.length > 0);
@@ -154,8 +158,8 @@ export function AllFeatures() {
             </h2>
             <p>
               {t(
-                `Everything in Zen Fluent, which it installs with it, plus ${countOf("enhanced")} extras for what CSS cannot do. Each extra has its own switch; those that change Zen the most start off.`,
-                `Tout Zen Fluent, qu'il installe avec lui, plus ${countOf("enhanced")} extras pour ce que le CSS ne sait pas faire. Chaque extra a son interrupteur ; ceux qui changent le plus Zen sont désactivés au départ.`,
+                `Everything in Zen Fluent, which it installs with it, plus ${countOf("enhanced")} extras for what CSS cannot do. Almost every extra has its own switch; those that change Zen the most start off.`,
+                `Tout Zen Fluent, qu'il installe avec lui, plus ${countOf("enhanced")} extras pour ce que le CSS ne sait pas faire. Presque chaque extra a son interrupteur ; ceux qui changent le plus Zen sont désactivés au départ.`,
               )}
             </p>
             <CopyField
@@ -172,14 +176,13 @@ export function AllFeatures() {
       <div className="docs__toolbar">
         <div
           className="segmented"
-          role="radiogroup"
+          role="group"
           aria-label={t("Show features of", "Afficher les fonctions de")}>
           {filters.map((f) => (
             <button
               key={f.value}
               type="button"
-              role="radio"
-              aria-checked={filter === f.value}
+              aria-pressed={filter === f.value}
               className="segmented__item"
               onClick={() => setFilter(f.value)}>
               {t(f.label[0], f.label[1])}
@@ -249,12 +252,14 @@ export function AllFeatures() {
         ))
       )}
 
-      <p className="docs-note">
-        {t(
-          "“Next release” features are on the development branch and come with the next version.",
-          "Les fonctions « Prochaine version » sont sur la branche de développement et arrivent avec la prochaine version.",
-        )}
-      </p>
+      {allFeatures.some((f) => f.next) && (
+        <p className="docs-note">
+          {t(
+            "“Next release” features are on the development branch and come with the next version.",
+            "Les fonctions « Prochaine version » sont sur la branche de développement et arrivent avec la prochaine version.",
+          )}
+        </p>
+      )}
 
       <DocsPager current="/docs/features" />
     </DocsPage>

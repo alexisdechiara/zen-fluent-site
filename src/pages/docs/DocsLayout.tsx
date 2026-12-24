@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import {
   ChevronDown16Regular,
   Dismiss16Regular,
@@ -13,11 +19,13 @@ import {
   featureGroups,
   featureId,
   groupOf,
+  matchesFeature,
+  matchesText,
   totalWithEnhanced,
 } from "../../data/features";
-import { DOCS_URL, REPO_URL } from "../../data/site";
+import { docUrl, REPO_URL } from "../../data/site";
 import { localize, useLang } from "../../i18n";
-import { docPages } from "./nav";
+import { docPages, installSections } from "./nav";
 
 /** The docs: a NavigationView pane on the left, the page beside it. */
 export function DocsLayout() {
@@ -25,13 +33,16 @@ export function DocsLayout() {
   const [open, setOpen] = useState(false);
   const [featuresOpen, setFeaturesOpen] = useState(true);
   const [query, setQuery] = useState("");
+  const paneRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const navigate = useNavigate();
   const searchRef = useRef<HTMLInputElement>(null);
   const { lang, t } = useLang();
 
   useEffect(() => {
     setOpen(false);
     setQuery("");
-  }, [location.pathname, location.hash]);
+  }, [location.key]);
 
   // Ctrl+K (or Cmd+K) jumps to the search field, as in most docs.
   useEffect(() => {
@@ -46,13 +57,52 @@ export function DocsLayout() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const q = query.trim().toLowerCase();
-  const results = q
-    ? allFeatures.filter((f) =>
-        `${f.name} ${f.text} ${f.fr.name} ${f.fr.text} ${f.pref ?? ""}`
-          .toLowerCase()
-          .includes(q),
+  // The pane as a sheet (narrow screens): Escape or a tap outside closes it.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || searchRef.current?.value) return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    const onPointer = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (
+        !paneRef.current?.contains(target) &&
+        !toggleRef.current?.contains(target)
       )
+        setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
+
+  const q = query.trim();
+  const results = q
+    ? [
+        ...installSections
+          .filter((s) => matchesText(`${s.title} ${s.fr.title} ${s.words}`, q))
+          .map((s) => ({
+            key: `${s.tab}-${s.id}`,
+            to: `/docs/install?tabs=${s.tab}#${s.id}`,
+            name: localize(s, lang).title,
+            mod: undefined,
+            group: t("Install", "Installation"),
+          })),
+        ...allFeatures
+          .filter((f) => matchesFeature(f, q))
+          .map((f) => ({
+            key: f.name,
+            to: `/docs/features/${groupOf(f).id}#${featureId(f.name)}`,
+            name: localize(f, lang).name,
+            mod: f.mod,
+            group: localize(groupOf(f), lang).title,
+          })),
+      ]
     : [];
   const current = localize(
     docPages.find((p) => p.to === location.pathname) ?? docPages[0],
@@ -62,6 +112,7 @@ export function DocsLayout() {
   return (
     <div className="container docs-shell">
       <button
+        ref={toggleRef}
         type="button"
         className="button docs-menu-toggle"
         aria-expanded={open}
@@ -72,6 +123,7 @@ export function DocsLayout() {
       </button>
 
       <aside
+        ref={paneRef}
         id="docs-pane"
         className={`docs-pane${open ? " is-open" : ""}`}
         aria-label="Documentation">
@@ -83,13 +135,13 @@ export function DocsLayout() {
           <input
             ref={searchRef}
             type="search"
-            placeholder={t(
-              "Search the docs",
-              "Rechercher dans la documentation",
-            )}
+            placeholder={t("Search the docs", "Rechercher")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Escape" && setQuery("")}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setQuery("");
+              if (e.key === "Enter" && results[0]) navigate(results[0].to);
+            }}
           />
           <kbd aria-hidden>Ctrl K</kbd>
         </label>
@@ -105,27 +157,23 @@ export function DocsLayout() {
             {results.length === 0 ? (
               <p className="docs-results__empty">
                 {t(
-                  `No feature matches “${query}”.`,
-                  `Aucune fonction ne correspond à « ${query} ».`,
+                  `Nothing matches “${query}”.`,
+                  `Rien ne correspond à « ${query} ».`,
                 )}
               </p>
             ) : (
               <ul>
-                {results.map((feature) => {
-                  const f = localize(feature, lang);
-                  const group = localize(groupOf(feature), lang);
-                  return (
-                    <li key={f.name}>
-                      <Link
-                        to={`/docs/features/${group.id}#${featureId(feature.name)}`}>
-                        <span className="docs-results__name">
-                          {f.name} <ModBadge mod={f.mod} />
-                        </span>
-                        <small>{group.title}</small>
-                      </Link>
-                    </li>
-                  );
-                })}
+                {results.map((result) => (
+                  <li key={result.key}>
+                    <Link to={result.to}>
+                      <span className="docs-results__name">
+                        {result.name}{" "}
+                        {result.mod && <ModBadge mod={result.mod} />}
+                      </span>
+                      <small>{result.group}</small>
+                    </Link>
+                  </li>
+                ))}
               </ul>
             )}
           </div>
@@ -178,7 +226,7 @@ export function DocsLayout() {
             <p className="docs-pane__heading">{t("Reference", "Référence")}</p>
             <a
               className="docs-nav__item"
-              href={`${DOCS_URL}/settings/README.md`}>
+              href={docUrl("settings/README.md", lang)}>
               {t("Every setting", "Tous les réglages")}{" "}
               <Open16Regular className="docs-nav__external" aria-hidden />
             </a>

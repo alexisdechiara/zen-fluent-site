@@ -21,10 +21,12 @@ in `src/styles.css` follow WinUI 3 / Fluent 2 tokens, in light and dark.
 - `CHANGELOG.md` → `src/data/CHANGELOG.md` (the changelog page and the version
   shown everywhere),
 - `enhanced/settings/compatible-mods.json` → `src/data/compatible-mods.json`
-  (only the mods with `supported` or `partial` status are listed),
+  (`conflict` and `breaks` mods go to the "Do not combine" list),
 - the release tags → `src/data/tags.json`.
 
-So a Vercel redeploy is enough after a release. When GitHub cannot be reached,
+A Vercel redeploy brings these after a release. Written by hand, to update with
+each release: `src/data/features.ts` (every feature, its default and its
+preference), `ZEN_VERSION` in `src/data/site.ts`, and the texts of the pages. When GitHub cannot be reached,
 the committed copies are used.
 
 ## Images

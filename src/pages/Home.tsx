@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowDownload20Regular,
   ArrowRight16Regular,
   Checkmark16Regular,
   ChevronRight16Regular,
   Code20Regular,
 } from "@fluentui/react-icons";
 import { BrowserHotspots } from "../components/BrowserHotspots";
+import { DownloadButton } from "../components/DownloadButton";
+import { LoopToggle } from "../components/LoopToggle";
 import { CompareSlider } from "../components/CompareSlider";
 import { CopyField } from "../components/CopyField";
 import { FeatureDemo, type DemoScene } from "../components/FeatureDemo";
@@ -22,13 +23,12 @@ import { countOf, totalWithEnhanced, type Mod } from "../data/features";
 import { compatibleMods } from "../data/mods";
 import {
   ENHANCED_URL,
-  INSTALLER_DOCS_URL,
-  INSTALLER_URL,
   MICA_URL,
   REPO,
   SINE_URL,
   VERSION,
   ZEN_MIN_VERSION,
+  ZEN_VERSION,
   ZEN_URL,
 } from "../data/site";
 import { useTheme } from "../theme";
@@ -134,15 +134,15 @@ const highlights: {
   },
   {
     title: "A settings page like Windows Settings",
-    text: "Every setting in Zen's settings, with themes, a drawing of the window and Sine's mods.",
+    text: "Zen Fluent's settings inside Zen's, with themes, a drawing of the window and Sine's mods.",
     image: "settings-page",
     demo: "settings",
     focus: "83% 17%",
     zoom: 1.43,
     alt: "Zen Fluent Enhanced's settings page",
     fr: {
-      title: "Une page de paramètres comme les Paramètres de Windows",
-      text: "Chaque réglage dans les paramètres de Zen, avec des thèmes, un dessin de la fenêtre et les mods de Sine.",
+      title: "Des paramètres comme ceux de Windows",
+      text: "Les réglages de Zen Fluent dans ceux de Zen, avec des thèmes, un dessin de la fenêtre et les mods de Sine.",
       alt: "La page de paramètres de Zen Fluent Enhanced",
     },
     mod: "enhanced",
@@ -194,9 +194,9 @@ const mods: {
       "Mica, Mica Alt and Acrylic",
       "WinUI 3 or Microsoft Edge style",
       "Your accent, corners and density",
-      "More than a hundred settings",
+      "More than 150 settings",
       "Each area can keep Zen's look",
-      "Contrast themes, reduced motion",
+      "Little Zen in four looks",
     ],
     link: "/docs/features?mod=core",
     linkLabel: `All ${countOf("core")} Zen Fluent features`,
@@ -210,9 +210,9 @@ const mods: {
         "Mica, Mica Alt et Acrylic",
         "Style WinUI 3 ou Microsoft Edge",
         "Votre accent, vos coins et votre densité",
-        "Plus d'une centaine de réglages",
+        "Plus de 150 réglages",
         "Chaque zone peut garder le style de Zen",
-        "Thèmes de contraste, animations réduites",
+        "Little Zen en quatre styles",
       ],
       linkLabel: `Les ${countOf("core")} fonctions de Zen Fluent`,
       alt: "Zen Fluent avec les coins de Zen et un accent violet",
@@ -222,14 +222,14 @@ const mods: {
     mod: "enhanced",
     lead: "Zen Fluent Enhanced.",
     rest: `All of the above, and ${countOf("enhanced")} extras.`,
-    text: "Optional, for what CSS cannot do. It installs Zen Fluent with it, and each extra has its own switch.",
+    text: "Optional, for what CSS cannot do. It installs Zen Fluent with it, and almost every extra has its own switch.",
     points: [
       "A settings page, Quick Settings",
       "Site color, adaptive accent",
       "Hover cards, Ctrl+Tab as Alt+Tab",
       "Tab archiving, sleeping tabs",
       "Snap layouts, focus sessions",
-      "Widgets, a start page",
+      "Downloads, VPN and private session cards",
     ],
     link: "/docs/features",
     linkLabel: `All ${totalWithEnhanced} Enhanced features`,
@@ -238,14 +238,14 @@ const mods: {
     fr: {
       lead: "Zen Fluent Enhanced.",
       rest: `Tout ce qui précède, plus ${countOf("enhanced")} extras.`,
-      text: "Optionnel, pour ce que le CSS ne sait pas faire. Il installe Zen Fluent avec lui, et chaque extra a son interrupteur.",
+      text: "Optionnel, pour ce que le CSS ne sait pas faire. Il installe Zen Fluent avec lui, et presque chaque extra a son interrupteur.",
       points: [
         "Une page de paramètres, les Paramètres rapides",
         "Couleur du site, accent adaptatif",
         "Cartes de survol, Ctrl+Tab comme Alt+Tab",
         "Archivage des onglets, onglets en veille",
         "Dispositions d'ancrage, sessions de concentration",
-        "Widgets, une page de démarrage",
+        "Cartes de téléchargement, VPN et session privée",
       ],
       linkLabel: `Les ${totalWithEnhanced} fonctions d'Enhanced`,
       alt: "La page de paramètres de Zen Fluent Enhanced dans les paramètres de Zen",
@@ -277,20 +277,18 @@ export function Home() {
               )}
             </p>
             <div className="hero__actions">
-              <a
-                className="button button--accent button--large"
-                href={INSTALLER_URL}>
-                <ArrowDownload20Regular />{" "}
-                {t("Download for Windows", "Télécharger pour Windows")}
-              </a>
-              <a className="button button--large" href="#install">
-                {t("Other ways to install", "Autres façons d'installer")}
-              </a>
+              <DownloadButton
+                className="button--large"
+                label={t("Download for Windows", "Télécharger pour Windows")}
+              />
+              <Link className="button button--large" to={{ hash: "#install" }}>
+                {t("Linux, macOS, by hand", "Linux, macOS, à la main")}
+              </Link>
             </div>
             <p className="hero__note">
               {t(
-                `Installs Zen Fluent and Enhanced · v${VERSION} · Free and open source`,
-                `Installe Zen Fluent et Enhanced · v${VERSION} · Gratuit et open source`,
+                `v${VERSION} · Zen ${ZEN_MIN_VERSION} to ${ZEN_VERSION} · Free and open source`,
+                `v${VERSION} · Zen ${ZEN_MIN_VERSION} à ${ZEN_VERSION} · Gratuit et open source`,
               )}
             </p>
           </div>
@@ -349,7 +347,7 @@ export function Home() {
             <Reveal className="compare-wrap">
               <CompareSlider
                 key={theme}
-                start={12}
+                start={3}
                 width={pair.width}
                 height={pair.height}
                 before={{
@@ -408,13 +406,16 @@ export function Home() {
                 rest={t("Down to the details.", "Jusque dans les détails.")}
               />
             </h2>
-            <Link className="button" to="/docs/features">
-              {t(
-                `All ${totalWithEnhanced} features`,
-                `Les ${totalWithEnhanced} fonctions`,
-              )}{" "}
-              <ArrowRight16Regular />
-            </Link>
+            <div className="section-head__tools">
+              <LoopToggle />
+              <Link className="button" to="/docs/features">
+                {t(
+                  `All ${totalWithEnhanced} features`,
+                  `Les ${totalWithEnhanced} fonctions`,
+                )}{" "}
+                <ArrowRight16Regular />
+              </Link>
+            </div>
           </div>
           <ul className="highlights">
             {highlights.map((entry, i) => {
@@ -460,9 +461,8 @@ export function Home() {
                     </span>
                   </Link>
                   <div className="highlight__text">
-                    <h3>
-                      {item.title} <ModBadge mod={item.mod} />
-                    </h3>
+                    <ModBadge mod={item.mod} />
+                    <h3>{item.title}</h3>
                     <p>{item.text}</p>
                   </div>
                 </Reveal>
@@ -549,20 +549,29 @@ export function Home() {
                   </strong>
                   {t(
                     <>
-                      Comes from <a href={MICA_URL}>Mica For Everyone</a>, with
-                      a rule for Zen.
+                      Optional: the see-through window comes from{" "}
+                      <a href={MICA_URL}>Mica For Everyone</a>.{" "}
+                      <Link to="/docs/install#mica">How to set it up</Link>
                     </>,
                     <>
-                      Vient de <a href={MICA_URL}>Mica For Everyone</a>, avec
-                      une règle pour Zen.
+                      Facultatif : la transparence vient de{" "}
+                      <a href={MICA_URL}>Mica For Everyone</a>.{" "}
+                      <Link to="/docs/install#mica">Comment le régler</Link>
                     </>,
                   )}
                 </li>
                 <li>
-                  <strong>
-                    {t("Blur on Linux and macOS", "Flou sous Linux et macOS")}
-                  </strong>
-                  {t("From your compositor.", "Celui de votre compositeur.")}
+                  <strong>{t("Blur on Linux", "Flou sous Linux")}</strong>
+                  {t(
+                    <>
+                      Optional: your desktop's own.{" "}
+                      <Link to="/docs/install#linux">How to turn it on</Link>
+                    </>,
+                    <>
+                      Facultatif : celui de votre bureau.{" "}
+                      <Link to="/docs/install#linux">Comment l'activer</Link>
+                    </>,
+                  )}
                 </li>
                 <li>
                   <strong>{t("Your other mods", "Vos autres mods")}</strong>
@@ -586,8 +595,8 @@ export function Home() {
               <ol className="install__steps">
                 <li>
                   {t(
-                    "Close Zen and run ZenFluentSetup.exe.",
-                    "Fermez Zen et lancez ZenFluentSetup.exe.",
+                    "Download it, close Zen, then run it. It is not signed yet: if Windows warns you, More info › Run anyway.",
+                    "Téléchargez-le, fermez Zen, puis lancez-le. Il n'est pas encore signé : si Windows vous avertit, Informations complémentaires › Exécuter quand même.",
                   )}
                 </li>
                 <li>
@@ -598,26 +607,29 @@ export function Home() {
                 </li>
                 <li>
                   {t(
-                    "Pick Zen Fluent or Zen Fluent Enhanced, then Install.",
-                    "Choisissez Zen Fluent ou Zen Fluent Enhanced, puis Installer.",
+                    "Pick Zen Fluent Enhanced (recommended: the look and its extras) or Zen Fluent alone, then Install.",
+                    "Choisissez Zen Fluent Enhanced (recommandé : le style et ses extras) ou Zen Fluent seul, puis Installer.",
                   )}
                 </li>
               </ol>
-              <a className="button button--accent" href={INSTALLER_URL}>
-                <ArrowDownload20Regular />{" "}
-                {t(
+              <DownloadButton
+                label={t(
                   "Download ZenFluentSetup.exe",
                   "Télécharger ZenFluentSetup.exe",
                 )}
-              </a>
+              />
               <p className="install__note">
                 {t(
-                  "Windows 10 and 11. It installs Sine too.",
-                  "Windows 10 et 11. Il installe aussi Sine.",
+                  "Windows 10 and 11. It also installs Sine, the mod manager for Zen.",
+                  "Windows 10 et 11. Il installe aussi Sine, le gestionnaire de mods de Zen.",
                 )}{" "}
-                <a href={INSTALLER_DOCS_URL}>
+                <Link to="/docs/install#what-it-does">
                   {t("What it does", "Ce qu'il fait")}
-                </a>
+                </Link>
+                {" · "}
+                <Link to="/docs/install#uninstall">
+                  {t("Uninstall", "Désinstaller")}
+                </Link>
               </p>
             </div>
 
@@ -627,7 +639,7 @@ export function Home() {
               </span>
               <h3>{t("By hand, with Sine", "À la main, avec Sine")}</h3>
               <p className="install-panel__kind">
-                {t("Any system", "Tout système")}
+                {t("Windows, Linux and macOS", "Windows, Linux et macOS")}
               </p>
               <ol className="install__steps">
                 <li>
@@ -644,8 +656,8 @@ export function Home() {
                 </li>
                 <li>
                   {t(
-                    "Zen settings › Sine Mods › install from GitHub:",
-                    "Paramètres de Zen › Sine Mods › installer depuis GitHub :",
+                    "Zen settings › Sine Mods (since Zen 1.25, under More Settings) › install from GitHub:",
+                    "Paramètres de Zen › Sine Mods (depuis Zen 1.25, sous More Settings) › installer depuis GitHub :",
                   )}
                   <CopyField
                     value={REPO}
@@ -675,12 +687,20 @@ export function Home() {
                 <p>
                   {t(
                     <>
-                      Check <strong>JS from unofficial sources</strong> in
-                      Sine's settings, then install:
+                      First check{" "}
+                      <strong>
+                        Enable installing JS from unofficial sources
+                      </strong>{" "}
+                      in Sine's settings, then install this address and restart
+                      Zen:
                     </>,
                     <>
-                      Cochez <strong>JS from unofficial sources</strong> dans
-                      les réglages de Sine, puis installez :
+                      Cochez d'abord{" "}
+                      <strong>
+                        Enable installing JS from unofficial sources
+                      </strong>{" "}
+                      dans les réglages de Sine, puis installez cette adresse et
+                      redémarrez Zen :
                     </>,
                   )}
                 </p>
@@ -749,12 +769,10 @@ export function Home() {
             />
           </h2>
           <div className="hero__actions">
-            <a
-              className="button button--accent button--large"
-              href={INSTALLER_URL}>
-              <ArrowDownload20Regular />{" "}
-              {t("Download for Windows", "Télécharger pour Windows")}
-            </a>
+            <DownloadButton
+              className="button--large"
+              label={t("Download for Windows", "Télécharger pour Windows")}
+            />
             <Link className="button button--large" to="/docs">
               {t("Read the docs", "Lire la documentation")}
             </Link>

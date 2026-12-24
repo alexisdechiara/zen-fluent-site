@@ -4,7 +4,7 @@ import { CopyField } from "../../components/CopyField";
 import { FeatureVideo } from "../../components/FeatureVideo";
 import { ModBadge } from "../../components/ModBadge";
 import { featureGroups, featureId, type Feature } from "../../data/features";
-import { DOCS_URL } from "../../data/site";
+import { docUrl } from "../../data/site";
 import { localize, useLang } from "../../i18n";
 import { groupIcons } from "./nav";
 import { Breadcrumb, DocsHeader, DocsPage, DocsPager } from "./parts";
@@ -13,6 +13,16 @@ import { Breadcrumb, DocsHeader, DocsPage, DocsPager } from "./parts";
 function Sample({ feature: item }: { feature: Feature }) {
   const { lang, t } = useLang();
   const feature = localize(item, lang);
+  const where =
+    feature.mod === "enhanced"
+      ? t(
+          "In Zen Fluent's settings page (Ctrl+Alt+Shift+F), or the gear on Zen Fluent Enhanced's card in Sine.",
+          "Dans la page de paramètres de Zen Fluent (Ctrl+Alt+Shift+F), ou l'engrenage de la carte de Zen Fluent Enhanced dans Sine.",
+        )
+      : t(
+          "In Zen Fluent's settings: the gear on its card in Sine, or Enhanced's settings page.",
+          "Dans les réglages de Zen Fluent : l'engrenage de sa carte dans Sine, ou la page de paramètres d'Enhanced.",
+        );
   return (
     <section id={featureId(item.name)} className="sample">
       <h2 className="sample__title">
@@ -20,6 +30,11 @@ function Sample({ feature: item }: { feature: Feature }) {
         {feature.next && (
           <span className="next-badge">
             {t("Next release", "Prochaine version")}
+          </span>
+        )}
+        {feature.note && (
+          <span className="note-badge">
+            {t(feature.note.en, feature.note.fr)}
           </span>
         )}
       </h2>
@@ -41,7 +56,7 @@ function Sample({ feature: item }: { feature: Feature }) {
                 <ModBadge mod={feature.mod} />
               </dd>
             </div>
-            {feature.mod === "enhanced" && (
+            {feature.on !== undefined && (
               <div>
                 <dt>{t("Default", "Par défaut")}</dt>
                 <dd>
@@ -75,11 +90,10 @@ function Sample({ feature: item }: { feature: Feature }) {
                 <p>
                   {t(
                     <>
-                      In Zen Fluent's settings, or in <code>about:config</code>:
+                      {where} Its preference, for <code>about:config</code>:
                     </>,
                     <>
-                      Dans les réglages de Zen Fluent, ou dans{" "}
-                      <code>about:config</code> :
+                      {where} Sa préférence, pour <code>about:config</code> :
                     </>,
                   )}
                 </p>
@@ -89,14 +103,9 @@ function Sample({ feature: item }: { feature: Feature }) {
                 />
               </>
             ) : (
-              <p>
-                {t(
-                  "In Zen Fluent's settings: the gear on its card in Sine, or the settings page of Zen Fluent Enhanced.",
-                  "Dans les réglages de Zen Fluent : l'engrenage de sa carte dans Sine, ou la page de paramètres de Zen Fluent Enhanced.",
-                )}
-              </p>
+              <p>{where}</p>
             )}
-            <a href={`${DOCS_URL}/${feature.doc}`}>
+            <a href={docUrl(feature.doc, lang)}>
               {t("Every detail on GitHub", "Tous les détails sur GitHub")}{" "}
               <Open16Regular aria-hidden />
             </a>
@@ -136,7 +145,7 @@ export function FeatureGroup() {
         title={group.title}
         icon={<Icon />}
         tools={
-          <a className="button" href={`${DOCS_URL}/${doc}`}>
+          <a className="button" href={docUrl(doc, lang)}>
             Documentation <Open16Regular />
           </a>
         }

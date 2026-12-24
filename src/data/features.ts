@@ -10,12 +10,15 @@ export interface Feature {
   name: string;
   text: string;
   mod: Mod;
-  /** Enhanced only: on when the mod is installed, or off until turned on. */
+  /** Enhanced only: on when the mod is installed, or off until turned on.
+   * Left out when the feature has no switch of its own. */
   on?: boolean;
   /** Its preference in about:config (Zen Fluent's main one for a group). */
   pref?: string;
   /** A keyboard shortcut that opens or toggles it. */
   keys?: string;
+  /** Older or newer Zen only, or on its way out: said beside its name. */
+  note?: { en: string; fr: string };
   /** Only on the development branch: comes with the next release. */
   next?: boolean;
   /** A short clip recorded in Zen (public/clips/*.mp4), and its still. */
@@ -156,13 +159,13 @@ export const featureGroups: FeatureGroup[] = [
       {
         name: "Icon colors",
         pref: "zen-fluent.enhanced.favicon-color",
-        text: "Reads each tab's icon color, so the selected Essential's rings, borders and fills take that exact color.",
+        text: "Reads each tab's icon color. With Selected Essential color on Icon color, the selected Essential's rings, borders and fills take that exact color.",
         mod: "enhanced",
         on: true,
         doc: "enhanced.md",
         fr: {
           name: "Couleurs des icônes",
-          text: "Lit la couleur de l'icône de chaque onglet : les anneaux, bordures et remplissages de l'Essential sélectionné prennent exactement cette couleur.",
+          text: "Lit la couleur de l'icône de chaque onglet. Avec la couleur de l'Essential sélectionné sur « Icon color », ses anneaux, bordures et remplissages prennent exactement cette couleur.",
         },
       },
       {
@@ -236,12 +239,12 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "Essentials as WinUI cards",
-        text: "2 to 6 per row, ten ways to mark the selected one (glow, Arc border, taskbar pill…), icon size, labels and an open-page dot.",
+        text: "2 to 6 per row, ten ways to mark the selected one (glow, Arc border, taskbar pill…), a border on every tile or only the selected one, icon size, labels and an open-page dot. Zen 1.27's split views are one tile with the icon of each pane.",
         mod: "core",
         doc: "settings/essentials.md",
         fr: {
           name: "Les Essentials en cartes WinUI",
-          text: "De 2 à 6 par ligne, dix façons de marquer celui qui est sélectionné (halo, bordure façon Arc, pilule de barre des tâches…), la taille des icônes, des libellés et un point pour les pages ouvertes.",
+          text: "De 2 à 6 par ligne, dix façons de marquer celui qui est sélectionné (halo, bordure façon Arc, pilule de barre des tâches…), une bordure sur chaque tuile ou seulement la sélectionnée, la taille des icônes, des libellés et un point pour les pages ouvertes. Les vues partagées de Zen 1.27 forment une tuile, avec l'icône de chaque volet.",
         },
       },
       {
@@ -387,12 +390,13 @@ export const featureGroups: FeatureGroup[] = [
     features: [
       {
         name: "URL bar shape and accent line",
-        text: "A WinUI text box or Edge's pill, with WinUI's accent line on focus.",
+        pref: "zen-fluent.url-style",
+        text: "A WinUI text box, File Explorer's flat field, Edge's pill or no background at all, with WinUI's accent line on focus.",
         mod: "core",
         doc: "settings/url-bar.md",
         fr: {
           name: "Forme de la barre d'adresse et ligne d'accent",
-          text: "Une zone de texte WinUI ou la pilule d'Edge, avec la ligne d'accent de WinUI au focus.",
+          text: "Une zone de texte WinUI, le champ plat de l'Explorateur de fichiers, la pilule d'Edge ou aucun fond, avec la ligne d'accent de WinUI au focus.",
         },
       },
       {
@@ -407,12 +411,12 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "Split view and Glance",
-        text: "Panes with WinUI corners and an accent outline on the active one; Glance over a dimmed page with Acrylic buttons.",
+        text: "Panes with WinUI corners and an accent outline on the active one; Glance over a dimmed page with Acrylic buttons. The toolbar Zen 1.27 puts on each pane follows.",
         mod: "core",
         doc: "settings/window-and-menus.md",
         fr: {
           name: "Vue partagée et Glance",
-          text: "Des volets aux coins WinUI avec un contour d'accent sur l'actif ; Glance sur une page assombrie avec des boutons Acrylic.",
+          text: "Des volets aux coins WinUI avec un contour d'accent sur l'actif ; Glance sur une page assombrie avec des boutons Acrylic. La barre que Zen 1.27 ajoute à chaque volet suit le même style.",
         },
       },
       {
@@ -474,13 +478,25 @@ export const featureGroups: FeatureGroup[] = [
         },
       },
       {
+        name: "Little Zen",
+        pref: "zen-fluent.little-zen",
+        text: "Zen's small window for links from other apps, with a look of its own: File Explorer, a Microsoft Edge popup, PowerToys Peek, or Zen's own layout.",
+        mod: "core",
+        note: { en: "Zen 1.25 and later", fr: "Zen 1.25 et plus récent" },
+        doc: "settings/window-and-menus.md",
+        fr: {
+          name: "Little Zen",
+          text: "La petite fenêtre de Zen pour les liens venus d'autres applis, avec son propre style : l'Explorateur de fichiers, une fenêtre volante de Microsoft Edge, Aperçu de PowerToys, ou la disposition de Zen.",
+        },
+      },
+      {
         name: "Menus, panels and dialogs",
-        text: "WinUI flyouts for menus, the site panel, permissions, downloads and extensions, with Acrylic and Fluent shadows.",
+        text: "WinUI flyouts for menus, the site panel, permissions, downloads, extensions and Zen 1.27's Integrations, with Acrylic and Fluent shadows. They can take a tint of your accent or your space.",
         mod: "core",
         doc: "core.md",
         fr: {
           name: "Menus, panneaux et boîtes de dialogue",
-          text: "Des menus volants WinUI pour les menus, le panneau du site, les permissions, les téléchargements et les extensions, avec Acrylic et les ombres Fluent.",
+          text: "Des menus volants WinUI pour les menus, le panneau du site, les permissions, les téléchargements, les extensions et les Intégrations de Zen 1.27, avec Acrylic et les ombres Fluent. Ils peuvent prendre une teinte de votre accent ou de votre espace.",
         },
       },
       {
@@ -505,12 +521,12 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "Internal pages",
-        text: "Zen's settings, add-ons, about:config and the new tab page in Fluent.",
+        text: "Zen's settings (since Zen 1.25, a window laid out like PowerToys'), add-ons, about:config and the new tab page in Fluent.",
         mod: "core",
         doc: "core.md",
         fr: {
           name: "Pages internes",
-          text: "Les paramètres de Zen, les modules, about:config et la page Nouvel onglet en Fluent.",
+          text: "Les paramètres de Zen (depuis Zen 1.25, une fenêtre disposée comme celle de PowerToys), les modules, about:config et la page Nouvel onglet en Fluent.",
         },
       },
       {
@@ -521,6 +537,30 @@ export const featureGroups: FeatureGroup[] = [
         fr: {
           name: "Barre de chargement et barres de défilement",
           text: "La barre de progression indéterminée de WinUI pendant le chargement d'une page, et des barres de défilement fines qui s'élargissent au survol.",
+        },
+      },
+      {
+        name: "Private session card",
+        pref: "zen-fluent.enhanced.private-session",
+        text: "In a private window, a card in the sidebar says how long the session has lasted and how many trackers were blocked, and ends it.",
+        mod: "enhanced",
+        on: true,
+        doc: "enhanced.md",
+        fr: {
+          name: "Carte de session privée",
+          text: "Dans une fenêtre privée, une carte de la barre latérale indique la durée de la session et le nombre de traqueurs bloqués, et permet d'y mettre fin.",
+        },
+      },
+      {
+        name: "Veil over private pages",
+        pref: "zen-fluent.enhanced.private-veil",
+        text: "While a private window is in the background, its pages are covered: nobody reads them in Alt+Tab or behind your back.",
+        mod: "enhanced",
+        on: false,
+        doc: "enhanced.md",
+        fr: {
+          name: "Voile sur les pages privées",
+          text: "Quand une fenêtre privée passe à l'arrière-plan, ses pages sont couvertes : personne ne les lit dans Alt+Tab ou par-dessus votre épaule.",
         },
       },
     ],
@@ -574,39 +614,40 @@ export const featureGroups: FeatureGroup[] = [
       {
         name: "Quick window",
         pref: "zen-fluent.enhanced.quick-window",
-        text: "A small window for a quick look at a link, like Arc's Little Arc.",
+        text: "A small window for a quick look at a link. Since Zen 1.25 it opens Little Zen, which replaces it.",
         mod: "enhanced",
         on: false,
         keys: "Ctrl+Alt+Shift+O",
+        note: { en: "Deprecated", fr: "Obsolète" },
         doc: "enhanced.md",
         fr: {
           name: "Fenêtre rapide",
-          text: "Une petite fenêtre pour jeter un œil à un lien, comme Little Arc d'Arc.",
+          text: "Une petite fenêtre pour jeter un œil à un lien. Depuis Zen 1.25, elle ouvre Little Zen, qui la remplace.",
         },
       },
       {
         name: "Keyboard shortcuts sheet",
         pref: "zen-fluent.enhanced.shortcut-overlay",
-        text: "Every shortcut of Firefox, Zen and Zen Fluent on one card, with a search field.",
+        text: "The main shortcuts of Firefox and Zen, then Zen Fluent's, on one card, with a search field.",
         mod: "enhanced",
         on: true,
         keys: "Ctrl+Alt+Shift+K",
         doc: "enhanced.md",
         fr: {
           name: "Aide-mémoire des raccourcis",
-          text: "Tous les raccourcis de Firefox, Zen et Zen Fluent sur une carte, avec un champ de recherche.",
+          text: "Les principaux raccourcis de Firefox et de Zen, puis ceux de Zen Fluent, sur une carte, avec un champ de recherche.",
         },
       },
       {
         name: "Command Palette actions",
         pref: "zen-fluent.enhanced.command-palette",
-        text: "With the Zen Command Palette mod, its palette gets every Zen Fluent setting, preset and panel.",
+        text: "With the Zen Command Palette mod, its palette gets the Quick Settings and their presets, each Enhanced feature on or off, and the panels.",
         mod: "enhanced",
         on: true,
         doc: "enhanced.md",
         fr: {
           name: "Actions de la Command Palette",
-          text: "Avec le mod Zen Command Palette, sa palette reçoit chaque réglage, thème et panneau de Zen Fluent.",
+          text: "Avec le mod Zen Command Palette, sa palette reçoit les Paramètres rapides et leurs thèmes, chaque fonction d'Enhanced à activer ou non, et les panneaux.",
         },
       },
       {
@@ -647,6 +688,42 @@ export const featureGroups: FeatureGroup[] = [
           text: "Changez la densité, le thème de la fenêtre ou le matériau au clavier.",
         },
       },
+      {
+        name: "Downloads card",
+        pref: "zen-fluent.enhanced.downloads-card",
+        text: "A card in the sidebar follows each download, with pause, retry and open, then flies into the Library when it is done.",
+        mod: "enhanced",
+        on: false,
+        doc: "enhanced.md",
+        fr: {
+          name: "Carte de téléchargement",
+          text: "Une carte de la barre latérale suit chaque téléchargement, avec pause, nouvel essai et ouverture, puis rejoint la Bibliothèque une fois terminé.",
+        },
+      },
+      {
+        name: "Efficiency card",
+        pref: "zen-fluent.enhanced.efficiency-card",
+        text: "When the battery runs low or Zen uses a lot of memory, a card in the sidebar offers to put tabs to sleep.",
+        mod: "enhanced",
+        on: false,
+        doc: "enhanced.md",
+        fr: {
+          name: "Carte d'efficacité",
+          text: "Quand la batterie faiblit ou que Zen utilise beaucoup de mémoire, une carte de la barre latérale propose de mettre des onglets en veille.",
+        },
+      },
+      {
+        name: "VPN card",
+        pref: "zen-fluent.enhanced.vpn-card",
+        text: "A card in the sidebar says whether the computer goes through a VPN, and which adapter.",
+        mod: "enhanced",
+        on: false,
+        doc: "enhanced.md",
+        fr: {
+          name: "Carte VPN",
+          text: "Une carte de la barre latérale indique si l'ordinateur passe par un VPN, et par quel adaptateur.",
+        },
+      },
     ],
   },
   {
@@ -660,12 +737,12 @@ export const featureGroups: FeatureGroup[] = [
     features: [
       {
         name: "Settings in Sine",
-        text: "More than a hundred settings in collapsible groups, in the gear of Zen Fluent's card.",
+        text: "More than 150 settings in collapsible groups, in the gear of Zen Fluent's card.",
         mod: "core",
         doc: "settings/README.md",
         fr: {
           name: "Réglages dans Sine",
-          text: "Plus d'une centaine de réglages en groupes repliables, dans l'engrenage de la carte de Zen Fluent.",
+          text: "Plus de 150 réglages en groupes repliables, dans l'engrenage de la carte de Zen Fluent.",
         },
       },
       {
@@ -681,21 +758,33 @@ export const featureGroups: FeatureGroup[] = [
       {
         name: "Settings page",
         pref: "zen-fluent.enhanced.settings-page",
-        text: "A Zen Fluent page in Zen's settings, drawn like Windows Settings: an overview, themes, a drawing of the window for the variants, search, import and export.",
+        text: "A Zen Fluent page in Zen's settings (a pane of its settings window since Zen 1.25), drawn like Windows Settings: an overview, themes, a drawing of the window for the variants, search, import and export.",
         mod: "enhanced",
         on: true,
         keys: "Ctrl+Alt+Shift+F",
         doc: "enhanced.md",
         fr: {
           name: "Page de paramètres",
-          text: "Une page Zen Fluent dans les paramètres de Zen, dessinée comme les Paramètres de Windows : un aperçu, des thèmes, un dessin de la fenêtre pour les variantes, une recherche, l'import et l'export.",
+          text: "Une page Zen Fluent dans les paramètres de Zen (un volet de leur fenêtre depuis Zen 1.25), dessinée comme les Paramètres de Windows : un aperçu, des thèmes, un dessin de la fenêtre pour les variantes, une recherche, l'import et l'export.",
+        },
+      },
+      {
+        name: "Settings search as Ctrl+F",
+        pref: "zen-fluent.enhanced.settings-search",
+        text: "The search of Zen's settings keeps only the categories with matches, adds Zen Fluent's settings to the results and goes from one match to the next.",
+        mod: "enhanced",
+        on: true,
+        note: { en: "Before Zen 1.25", fr: "Avant Zen 1.25" },
+        doc: "enhanced.md",
+        fr: {
+          name: "Recherche des paramètres façon Ctrl+F",
+          text: "La recherche des paramètres de Zen ne garde que les catégories qui ont un résultat, y ajoute les réglages de Zen Fluent et passe d'un résultat au suivant.",
         },
       },
       {
         name: "Mods",
         text: "Sine's marketplace on the settings page, with each mod's compatibility with Zen Fluent, install, update and uninstall.",
         mod: "enhanced",
-        on: true,
         doc: "enhanced.md",
         fr: {
           name: "Mods",
@@ -720,7 +809,6 @@ export const featureGroups: FeatureGroup[] = [
         text: "A space can have its own mode, style, material, accent and density, applied when you switch to it.",
         mod: "enhanced",
         on: true,
-        next: true,
         doc: "enhanced.md",
         fr: {
           name: "Réglages par espace",
@@ -733,7 +821,6 @@ export const featureGroups: FeatureGroup[] = [
         text: "At the first start, a theme, the accent and a few features to turn on, then where the settings live.",
         mod: "enhanced",
         on: true,
-        next: true,
         doc: "enhanced.md",
         fr: {
           name: "Visite de bienvenue",
@@ -744,12 +831,34 @@ export const featureGroups: FeatureGroup[] = [
         name: "French interface",
         text: "The settings page, menus, toasts and Library boards speak French when Zen does.",
         mod: "enhanced",
-        on: true,
-        next: true,
         doc: "enhanced.md",
         fr: {
           name: "Interface en français",
           text: "La page de paramètres, les menus, les toasts et les panneaux de la Bibliothèque parlent français quand Zen le fait.",
+        },
+      },
+      {
+        name: "Fluent defaults for mods",
+        pref: "zen-fluent.enhanced.mod-defaults",
+        text: "For the mods Zen Fluent styles, the settings closest to Windows 11, as long as you never changed them.",
+        mod: "enhanced",
+        on: true,
+        doc: "enhanced.md",
+        fr: {
+          name: "Réglages Fluent pour les mods",
+          text: "Pour les mods que Zen Fluent habille, les réglages les plus proches de Windows 11, tant que vous ne les avez jamais changés.",
+        },
+      },
+      {
+        name: "Update card",
+        pref: "zen-fluent.enhanced.update-card",
+        text: "After Zen Fluent updates, Zen's own sidebar card says so once, with What's new and Settings.",
+        mod: "enhanced",
+        on: true,
+        doc: "enhanced.md",
+        fr: {
+          name: "Carte de mise à jour",
+          text: "Après une mise à jour de Zen Fluent, la carte de Zen dans la barre latérale le signale une fois, avec les nouveautés et les paramètres.",
         },
       },
     ],
@@ -904,3 +1013,22 @@ export const groupOf = (feature: Feature) =>
 export const totalWithEnhanced = allFeatures.length;
 export const countOf = (mod: Mod) =>
   allFeatures.filter((f) => f.mod === mod).length;
+
+const plain = (text: string) =>
+  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/** Whether every word of the query is somewhere in the text, accents or not. */
+export function matchesText(text: string, query: string) {
+  const inText = plain(text);
+  return plain(query)
+    .split(/\s+/)
+    .every((word) => inText.includes(word));
+}
+
+/** Same, in a feature: its name and text in both languages, its preference
+ * and its shortcut. */
+export const matchesFeature = (f: Feature, query: string) =>
+  matchesText(
+    `${f.name} ${f.text} ${f.fr.name} ${f.fr.text} ${f.pref ?? ""} ${f.keys ?? ""}`,
+    query,
+  );

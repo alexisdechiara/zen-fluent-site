@@ -1,9 +1,18 @@
 import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import tags from "../data/tags.json";
-import { ChevronDown16Regular, Open16Regular } from "@fluentui/react-icons";
+import {
+  ChevronDown16Regular,
+  Link16Regular,
+  Open16Regular,
+} from "@fluentui/react-icons";
 import { releases } from "../data/changelog";
 import { kindLabel, kindTitle, useLang } from "../i18n";
 import { REPO_URL } from "../data/site";
+
+/** Folded, the links of a release leave the tab order (React 18 has no
+ * `inert` prop yet). */
+const folded = { inert: "" } as object;
 
 const kindClass = (kind: string) => `kind kind--${kind.toLowerCase()}`;
 
@@ -45,12 +54,16 @@ export function Changelog() {
       return next;
     });
 
-  const go = (version: string) => {
-    expand(version);
-    document
-      .getElementById(`v${version}`)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+  // A link to a release (#v0.5.0) opens it.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash.startsWith("#v")) expand(hash.slice(2));
+  }, [hash]);
+
+  const showAll = (n: number) =>
+    n === 1
+      ? t("Show the change", "Voir le changement")
+      : t(`Show all ${n} changes`, `Voir les ${n} changements`);
 
   return (
     <>
@@ -76,16 +89,14 @@ export function Changelog() {
             <ul>
               {releases.map((r) => (
                 <li key={r.version}>
-                  <a
-                    href={`#v${r.version}`}
+                  <Link
+                    to={{ hash: `#v${r.version}` }}
+                    aria-current={current === r.version ? "true" : undefined}
                     className={current === r.version ? "is-current" : ""}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      go(r.version);
-                    }}>
+                    onClick={() => expand(r.version)}>
                     <span>{r.version}</span>
                     <small>{formatDate(r.date)}</small>
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -106,6 +117,15 @@ export function Changelog() {
                 <div className="card release__card">
                   <header className="release__head">
                     <h2>Version {release.version}</h2>
+                    <Link
+                      className="icon-button icon-button--small release__link"
+                      to={{ hash: `#v${release.version}` }}
+                      aria-label={t(
+                        `Link to version ${release.version}`,
+                        `Lien vers la version ${release.version}`,
+                      )}>
+                      <Link16Regular aria-hidden />
+                    </Link>
                     {i === 0 && (
                       <span className="badge badge--accent">
                         {t("Latest", "Dernière")}
@@ -133,7 +153,8 @@ export function Changelog() {
                   </div>
                   <div
                     className={`release__body${expanded.has(release.version) ? "" : " is-folded"}`}
-                    id={`body-${release.version}`}>
+                    id={`body-${release.version}`}
+                    {...(expanded.has(release.version) ? {} : folded)}>
                     {release.sections.map((section) => (
                       <section key={section.kind} className="release__section">
                         <h3 className={kindClass(section.kind)}>
@@ -157,9 +178,8 @@ export function Changelog() {
                     }>
                     {expanded.has(release.version)
                       ? t("Show less", "Voir moins")
-                      : t(
-                          `Show all ${release.sections.reduce((n, s) => n + s.count, 0)} changes`,
-                          `Voir les ${release.sections.reduce((n, s) => n + s.count, 0)} changements`,
+                      : showAll(
+                          release.sections.reduce((n, s) => n + s.count, 0),
                         )}
                     <ChevronDown16Regular />
                   </button>

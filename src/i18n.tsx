@@ -1,6 +1,9 @@
 import {
+  Children,
+  cloneElement,
   createContext,
   useCallback,
+  isValidElement,
   useContext,
   useEffect,
   useState,
@@ -36,6 +39,32 @@ function readLang(): Lang {
 interface Translate {
   (en: string, fr: string): string;
   (en: ReactNode, fr: ReactNode): ReactNode;
+}
+
+/** French puts a no-break space before : ; ? ! » and after «. */
+const spaceText = (text: string) =>
+  text.replace(/ (?=[:;?!»])/g, "\u00a0").replace(/« /g, "«\u00a0");
+
+function spaceNode(node: ReactNode): ReactNode {
+  if (typeof node === "string") return spaceText(node);
+  if (Array.isArray(node)) return node.map(spaceNode);
+  if (isValidElement<{ children?: ReactNode }>(node) && node.type !== "code") {
+    const { children } = node.props;
+    if (children === undefined) return node;
+    return cloneElement(node, {}, ...Children.toArray(children).map(spaceNode));
+  }
+  return node;
+}
+
+/** Same, for every text of a data item. */
+function spaceData<T>(value: T): T {
+  if (typeof value === "string") return spaceText(value) as T;
+  if (Array.isArray(value)) return value.map(spaceData) as T;
+  if (value && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, spaceData(v)]),
+    ) as T;
+  return value;
 }
 
 interface LangValue {
@@ -78,7 +107,8 @@ export function LangProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const t = useCallback(
-    ((en: ReactNode, fr: ReactNode) => (lang === "fr" ? fr : en)) as Translate,
+    ((en: ReactNode, fr: ReactNode) =>
+      lang === "fr" ? spaceNode(fr) : en) as Translate,
     [lang],
   );
 
@@ -110,7 +140,7 @@ export function localize<T extends object>(
   item: T & { fr?: Partial<T> },
   lang: Lang,
 ): T {
-  return lang === "fr" && item.fr ? { ...item, ...item.fr } : item;
+  return lang === "fr" && item.fr ? { ...item, ...spaceData(item.fr) } : item;
 }
 
 /** Keep a Changelog's headings, in French. */

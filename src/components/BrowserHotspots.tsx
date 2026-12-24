@@ -4,9 +4,11 @@ import {
   CursorClick20Regular,
   Dismiss16Regular,
 } from "@fluentui/react-icons";
+import { LoopToggle } from "./LoopToggle";
 import { hotspots } from "../data/hotspots";
+import { docUrl } from "../data/site";
 import { localize, useLang } from "../i18n";
-import { reducedMotion } from "../motion";
+import { reducedMotion, scrollBehavior, useLoopsPaused } from "../motion";
 import { useTheme } from "../theme";
 
 /** The materials the hero cycles through, on screenshots of one layout
@@ -32,6 +34,8 @@ export function BrowserHotspots() {
   const [active, setActive] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
+  const loopsPaused = useLoopsPaused();
   const popupId = useId();
   const found = hotspots.find((h) => h.id === active);
   const current = found ? localize(found, lang) : null;
@@ -52,7 +56,7 @@ export function BrowserHotspots() {
     });
     observer.observe(el);
     const timer = window.setInterval(() => {
-      if (visible && !paused && !active && !document.hidden) {
+      if (visible && !paused && !loopsPaused && !active && !document.hidden) {
         setSlide((i) => (i + 1) % shots.length);
       }
     }, CYCLE_MS);
@@ -60,19 +64,13 @@ export function BrowserHotspots() {
       observer.disconnect();
       window.clearInterval(timer);
     };
-  }, [shots.length, paused, active]);
+  }, [shots.length, paused, loopsPaused, active]);
   const index = found ? hotspots.indexOf(found) : -1;
 
   useEffect(() => {
     if (!active) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        const id = active;
-        setActive(null);
-        rootRef.current
-          ?.querySelector<HTMLButtonElement>(`[data-spot="${id}"]`)
-          ?.focus();
-      }
+      if (e.key === "Escape") close();
     };
     const onPointer = (e: PointerEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) setActive(null);
@@ -84,6 +82,22 @@ export function BrowserHotspots() {
       window.removeEventListener("pointerdown", onPointer);
     };
   }, [active]);
+
+  // The popup is always in view: on a phone it sits under the browser.
+  useEffect(() => {
+    if (!active) return;
+    const popup = popupRef.current;
+    if (!popup?.contains(document.activeElement))
+      popup?.focus({ preventScroll: true });
+    popup?.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
+  }, [active]);
+
+  const close = () => {
+    setActive(null);
+    rootRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-spot="${active}"]`)
+      ?.focus({ preventScroll: true });
+  };
 
   const open = (id: string) => {
     setTouched(true);
@@ -103,7 +117,9 @@ export function BrowserHotspots() {
       className="browser"
       ref={rootRef}
       onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}>
+      onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}>
       <div className="browser__frame">
         <div className="browser__screen">
           <div className="browser__canvas">
@@ -130,14 +146,16 @@ export function BrowserHotspots() {
               />
             ))}
             {shots.length > 1 && (
-              <span className="material-chip" aria-hidden>
+              <span className="material-chip">
                 {shots.map((shot, i) => (
                   <span
                     key={shot.label}
+                    aria-hidden
                     className={i === slide ? "is-current" : undefined}>
                     {shot.label}
                   </span>
                 ))}
+                <LoopToggle compact />
               </span>
             )}
             {hotspots.map((spot, i) => (
@@ -170,7 +188,8 @@ export function BrowserHotspots() {
 
           {current && (
             <div
-              key={current.id}
+              ref={popupRef}
+              tabIndex={-1}
               id={popupId}
               role="dialog"
               aria-label={current.title}
@@ -190,15 +209,17 @@ export function BrowserHotspots() {
                   type="button"
                   className="icon-button icon-button--small"
                   aria-label={t("Close", "Fermer")}
-                  onClick={() => setActive(null)}>
+                  onClick={close}>
                   <Dismiss16Regular />
                 </button>
               </div>
-              <h3>{current.title}</h3>
-              <p>{current.text}</p>
+              <div aria-live="polite">
+                <h3>{current.title}</h3>
+                <p>{current.text}</p>
+              </div>
               <div className="hotspot-popup__foot">
                 <a
-                  href={current.href}
+                  href={docUrl(current.doc, lang)}
                   target="_blank"
                   rel="noreferrer"
                   className="link-arrow">

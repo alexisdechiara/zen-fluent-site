@@ -11,7 +11,7 @@ import { ModBadge } from "../../components/ModBadge";
 import { countOf, totalWithEnhanced } from "../../data/features";
 import { compatibleMods } from "../../data/mods";
 import {
-  DOCS_URL,
+  docUrl,
   ENHANCED_URL,
   MICA_URL,
   REPO,
@@ -23,7 +23,7 @@ import { useLang } from "../../i18n";
 import { Breadcrumb, DocsHeader, DocsPage, DocsPager } from "./parts";
 
 export function Overview() {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const toc = [
     {
       id: "two-mods",
@@ -39,7 +39,7 @@ export function Overview() {
       title: t("Install", "Installation"),
       text: t(
         "The Windows installer, its command line, or Sine on any system.",
-        "L'installateur Windows, sa ligne de commande, ou Sine sur tout système.",
+        "L'installateur Windows, sa ligne de commande, ou Sine, sur tous les systèmes.",
       ),
     },
     {
@@ -52,7 +52,7 @@ export function Overview() {
       ),
     },
     {
-      href: `${DOCS_URL}/settings/README.md`,
+      href: docUrl("settings/README.md", lang),
       icon: Settings20Regular,
       title: t("Every setting", "Tous les réglages"),
       text: t(
@@ -165,8 +165,8 @@ export function Overview() {
               </td>
               <td>
                 {t(
-                  "One switch per extra; the boldest start off",
-                  "Un interrupteur par extra ; les plus marquants sont désactivés au départ",
+                  "A switch for almost every extra; the boldest start off",
+                  "Un interrupteur pour presque chaque extra ; les plus marquants sont désactivés au départ",
                 )}
               </td>
             </tr>
@@ -175,8 +175,8 @@ export function Overview() {
               <td>Sine</td>
               <td>
                 {t(
-                  "Sine, with “JS from unofficial sources”",
-                  "Sine, avec « JS from unofficial sources »",
+                  "Sine, with “Enable installing JS from unofficial sources” checked",
+                  "Sine, avec « Enable installing JS from unofficial sources » coché",
                 )}
               </td>
             </tr>
@@ -231,19 +231,26 @@ export function Overview() {
         <li>
           {t(
             <>
-              On Windows 11, <a href={MICA_URL}>Mica For Everyone</a> with a
-              rule for Zen, for the see-through Mica and Acrylic.
+              Optional, on Windows 11: <a href={MICA_URL}>Mica For Everyone</a>,
+              for <Link to="/docs/install#mica">a see-through window</Link>.
             </>,
             <>
-              Sous Windows 11, <a href={MICA_URL}>Mica For Everyone</a> avec une
-              règle pour Zen, pour la transparence de Mica et d'Acrylic.
+              Facultatif, sous Windows 11 :{" "}
+              <a href={MICA_URL}>Mica For Everyone</a>, pour{" "}
+              <Link to="/docs/install#mica">une fenêtre transparente</Link>.
             </>,
           )}
         </li>
         <li>
           {t(
-            "On Linux and macOS, your compositor's blur does the same.",
-            "Sous Linux et macOS, le flou de votre compositeur fait de même.",
+            <>
+              Optional, on Linux: your desktop's blur, for{" "}
+              <Link to="/docs/install#linux">the same effect</Link>.
+            </>,
+            <>
+              Facultatif, sous Linux : le flou de votre bureau, pour{" "}
+              <Link to="/docs/install#linux">le même effet</Link>.
+            </>,
           )}
         </li>
       </ul>

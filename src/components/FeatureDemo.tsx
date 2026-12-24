@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLang } from "../i18n";
+import { useLoopsPaused } from "../motion";
 
 /**
  * A feature shown as a scripted, looping demo built in HTML and CSS rather
@@ -76,6 +77,7 @@ function Page() {
 export function FeatureDemo({ scene }: { scene: DemoScene }) {
   const ref = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
+  const paused = useLoopsPaused();
   const { t } = useLang();
 
   // Plays while at least a third of it is on screen.
@@ -93,7 +95,7 @@ export function FeatureDemo({ scene }: { scene: DemoScene }) {
   return (
     <div
       ref={ref}
-      className={`demo demo--${scene}${playing ? " is-playing" : ""}`}
+      className={`demo demo--${scene}${playing && !paused ? " is-playing" : ""}`}
       aria-hidden>
       <span className="demo__wall" />
       <div className="demo__win">
@@ -245,6 +247,7 @@ export function FeatureDemo({ scene }: { scene: DemoScene }) {
           <span className="demo__presets">
             <i>Windows 11</i>
             <i>Edge</i>
+            <i>{t("Taskbar", "Barre des tâches")}</i>
             <i>Arc</i>
             <i>Compact</i>
           </span>

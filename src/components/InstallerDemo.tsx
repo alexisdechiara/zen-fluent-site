@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Checkmark16Regular } from "@fluentui/react-icons";
 import { useLang } from "../i18n";
-import { reducedMotion } from "../motion";
+import { reducedMotion, useLoopsPaused } from "../motion";
 
 /** The installer's four steps, as its window shows them (English, French). */
 const steps = [
@@ -20,12 +20,13 @@ const STEP_MS = 2200;
  */
 export function InstallerDemo() {
   const [step, setStep] = useState(0);
+  const paused = useLoopsPaused();
   const { t } = useLang();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || reducedMotion()) return;
+    if (!el || paused || reducedMotion()) return;
     let timer = 0;
     const observer = new IntersectionObserver(([entry]) => {
       window.clearInterval(timer);
@@ -41,7 +42,7 @@ export function InstallerDemo() {
       observer.disconnect();
       window.clearInterval(timer);
     };
-  }, []);
+  }, [paused]);
 
   return (
     <div
@@ -77,11 +78,11 @@ export function InstallerDemo() {
           <div className="setup-demo__tiles" key="zen">
             <span className="setup-demo__tile">
               <b>Zen Browser</b>
-              <small>1.24b</small>
+              <small>1.27b</small>
             </span>
             <span className="setup-demo__tile is-picked">
               <b>Zen Twilight</b>
-              <small>1.25t</small>
+              <small>{t("Preview version", "Version d'essai")}</small>
             </span>
           </div>
         )}

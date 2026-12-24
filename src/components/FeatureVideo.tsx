@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { reducedMotion } from "../motion";
+import { reducedMotion, useLoopsPaused } from "../motion";
 
 /**
  * A short clip of a feature, recorded in Zen: muted, looping, playing only
@@ -19,11 +19,16 @@ export function FeatureVideo({
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [still] = useState(reducedMotion);
+  const paused = useLoopsPaused();
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const video = ref.current;
     if (!video || still || failed) return;
+    if (paused) {
+      video.pause();
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -38,7 +43,7 @@ export function FeatureVideo({
     );
     observer.observe(video);
     return () => observer.disconnect();
-  }, [still, failed]);
+  }, [still, failed, paused]);
 
   if (still || failed) {
     return (

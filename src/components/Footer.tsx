@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Logo } from "./Icons";
 import { useLang } from "../i18n";
 import {
-  DOCS_URL,
+  docUrl,
   INSTALLER_DOCS_URL,
   REPO_URL,
   SINE_URL,
@@ -11,7 +11,7 @@ import {
 } from "../data/site";
 
 export function Footer() {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   return (
     <footer className="site-footer">
       <div className="container site-footer__inner">
@@ -39,11 +39,11 @@ export function Footer() {
           <div>
             <h2>{t("Project", "Projet")}</h2>
             <a href={REPO_URL}>GitHub</a>
-            <a href={`${DOCS_URL}/installation.md`}>
+            <a href={docUrl("installation.md", lang)}>
               {t("Installation guide", "Guide d'installation")}
             </a>
             <a href={INSTALLER_DOCS_URL}>
-              {t("Windows installer", "Installateur Windows")}
+              {t("Windows installer", "Installateur Windows (en anglais)")}
             </a>
             <a href={`${REPO_URL}/issues`}>
               {t("Report an issue", "Signaler un problème")}
