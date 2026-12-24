@@ -21,9 +21,9 @@ export interface Feature {
   note?: { en: string; fr: string };
   /** Only on the development branch: comes with the next release. */
   next?: boolean;
-  /** A short clip recorded in Zen (public/clips/*.mp4), and its still. */
-  video?: string;
-  poster?: string;
+  /** Its film (films.ts), or a capture of it (public/shots). */
+  film?: string;
+  shot?: string;
   doc: string;
   /** Its name and text in French. */
   fr: { name: string; text: string };
@@ -49,6 +49,7 @@ export const featureGroups: FeatureGroup[] = [
     features: [
       {
         name: "Mica, Mica Alt or Acrylic",
+        film: "materials",
         pref: "zen-fluent.material",
         text: "The Windows 11 material behind the sidebar and toolbars, tinted with your space's color. On Windows 11 it comes from Mica For Everyone; on Linux and macOS, from your compositor's blur.",
         mod: "core",
@@ -60,6 +61,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "WinUI 3 or Microsoft Edge style",
+        shot: "edge-light",
         pref: "zen-fluent.style",
         text: "Two complete styles: WinUI controls, corners and accent lines, or Edge's Fluent 2 geometry with a pill URL bar, raised tabs and 8 px page corners.",
         mod: "core",
@@ -182,6 +184,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "Site color",
+        film: "adaptive-color",
         pref: "zen-fluent.enhanced.site-color",
         text: "The window takes a light, medium or strong tint of the site you read, over the space's theme.",
         mod: "enhanced",
@@ -249,6 +252,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "Extensions row",
+        film: "extensions",
         text: "Pinned extensions as a WinUI row, above the Essentials or at the bottom, with its columns, rows and badges.",
         mod: "core",
         doc: "settings/extensions.md",
@@ -291,6 +295,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "Ctrl+Tab as Alt+Tab",
+        film: "tabs",
         pref: "zen-fluent.enhanced.tab-switcher",
         text: "Hold Ctrl and press Tab: the space's tabs as thumbnails, last used first, like Windows 11.",
         mod: "enhanced",
@@ -329,6 +334,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "Sleeping tabs and Performance",
+        film: "sleeping-tabs",
         pref: "zen-fluent.enhanced.performance",
         text: "Inactive tabs are unloaded after a delay, as in Edge, and a panel shows the memory Zen uses.",
         mod: "enhanced",
@@ -401,6 +407,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "Floating URL bar",
+        shot: "urlbar-dark",
         text: "Solid, Standard (the material), Tint (your space's color) or Translucent, over a dimmed page.",
         mod: "core",
         doc: "settings/url-bar.md",
@@ -411,6 +418,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "Split view and Glance",
+        shot: "split-light",
         text: "Panes with WinUI corners and an accent outline on the active one; Glance over a dimmed page with Acrylic buttons. The toolbar Zen 1.27 puts on each pane follows.",
         mod: "core",
         doc: "settings/window-and-menus.md",
@@ -421,6 +429,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "Snap layouts",
+        film: "snap",
         pref: "zen-fluent.enhanced.snap-layouts",
         text: "Windows 11's Snap layouts for split view: hover the maximize button and pick a layout, then Snap Assist fills it.",
         mod: "enhanced",
@@ -511,6 +520,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "Library, Firefox sidebar and media",
+        film: "library",
         text: "Zen's Library as WinUI lists, bookmarks and history, the media card and the Picture-in-Picture player.",
         mod: "core",
         doc: "core.md",
@@ -576,6 +586,7 @@ export const featureGroups: FeatureGroup[] = [
     features: [
       {
         name: "Focus sessions",
+        film: "focus",
         pref: "zen-fluent.enhanced.focus-session",
         text: "As in Windows' Clock app: a timer that can hide the sidebar, mute tabs and block distracting sites.",
         mod: "enhanced",
@@ -690,6 +701,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "Downloads card",
+        film: "downloads",
         pref: "zen-fluent.enhanced.downloads-card",
         text: "A card in the sidebar follows each download, with pause, retry and open, then flies into the Library when it is done.",
         mod: "enhanced",
@@ -714,6 +726,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "VPN card",
+        film: "vpn",
         pref: "zen-fluent.enhanced.vpn-card",
         text: "A card in the sidebar says whether the computer goes through a VPN, and which adapter.",
         mod: "enhanced",
@@ -737,12 +750,12 @@ export const featureGroups: FeatureGroup[] = [
     features: [
       {
         name: "Settings in Sine",
-        text: "More than 150 settings in collapsible groups, in the gear of Zen Fluent's card.",
+        text: "All of them, in collapsible groups, in the gear of Zen Fluent's card.",
         mod: "core",
         doc: "settings/README.md",
         fr: {
           name: "Réglages dans Sine",
-          text: "Plus de 150 réglages en groupes repliables, dans l'engrenage de la carte de Zen Fluent.",
+          text: "Tous réunis en groupes repliables, dans l'engrenage de la carte de Zen Fluent.",
         },
       },
       {
@@ -757,6 +770,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "Settings page",
+        film: "settings",
         pref: "zen-fluent.enhanced.settings-page",
         text: "A Zen Fluent page in Zen's settings (a pane of its settings window since Zen 1.25), drawn like Windows Settings: an overview, themes, a drawing of the window for the variants, search, import and export.",
         mod: "enhanced",
@@ -793,6 +807,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "Quick Settings",
+        shot: "library-dark",
         pref: "zen-fluent.enhanced.quick-settings",
         text: "A Library tab with the main settings and one-click presets: Windows 11, Microsoft Edge, Taskbar, Arc, Compact.",
         mod: "enhanced",
@@ -805,6 +820,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "Settings per space",
+        film: "spaces",
         pref: "zen-fluent.enhanced.space-settings",
         text: "A space can have its own mode, style, material, accent and density, applied when you switch to it.",
         mod: "enhanced",
@@ -817,6 +833,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "Welcome tour",
+        film: "welcome",
         pref: "zen-fluent.enhanced.welcome",
         text: "At the first start, a theme, the accent and a few features to turn on, then where the settings live.",
         mod: "enhanced",
@@ -910,6 +927,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         name: "AI chatbot panel",
+        film: "ai",
         pref: "zen-fluent.enhanced.ai-chat",
         text: "Firefox's chatbot in the sidebar: Claude, ChatGPT, Gemini, HuggingChat or Mistral.",
         mod: "enhanced",

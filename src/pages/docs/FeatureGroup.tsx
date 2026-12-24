@@ -1,11 +1,13 @@
 import { Navigate, useParams } from "react-router-dom";
 import { ChevronDown16Regular, Open16Regular } from "@fluentui/react-icons";
 import { CopyField } from "../../components/CopyField";
-import { FeatureVideo } from "../../components/FeatureVideo";
+import { SingleFilm } from "../../components/FilmPlayer";
 import { ModBadge } from "../../components/ModBadge";
 import { featureGroups, featureId, type Feature } from "../../data/features";
+import { filmById } from "../../data/films";
 import { docUrl } from "../../data/site";
 import { localize, useLang } from "../../i18n";
+import { shot } from "../../shot";
 import { groupIcons } from "./nav";
 import { Breadcrumb, DocsHeader, DocsPage, DocsPager } from "./parts";
 
@@ -13,6 +15,7 @@ import { Breadcrumb, DocsHeader, DocsPage, DocsPager } from "./parts";
 function Sample({ feature: item }: { feature: Feature }) {
   const { lang, t } = useLang();
   const feature = localize(item, lang);
+  const film = item.film ? filmById(item.film) : undefined;
   const where =
     feature.mod === "enhanced"
       ? t(
@@ -40,12 +43,21 @@ function Sample({ feature: item }: { feature: Feature }) {
       </h2>
       <div className="sample__card">
         <div className="sample__stage">
-          {feature.video && (
-            <FeatureVideo
-              className="sample__clip"
-              src={feature.video}
-              poster={feature.poster ?? "/shots/acrylic-dark.webp"}
-              alt={feature.name}
+          {film && <SingleFilm film={film} />}
+          {feature.shot && (
+            <img
+              className="sample__shot"
+              {...shot(
+                `/shots/${feature.shot}.webp`,
+                "(max-width: 900px) 100vw, 800px",
+              )}
+              alt={t(
+                `${feature.name}, in Zen Browser`,
+                `${feature.name}, dans Zen Browser`,
+              )}
+              width={1280}
+              height={800}
+              loading="lazy"
             />
           )}
           <p>{feature.text}</p>

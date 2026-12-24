@@ -38,9 +38,7 @@
           theme = localStorage.getItem("zf-theme");
         } catch (e) {}
         if (theme !== "light" && theme !== "dark") {
-          theme = matchMedia("(prefers-color-scheme: dark)").matches
-            ? "dark"
-            : "light";
+          theme = "dark"; // the site's own look, until the visitor picks
         }
         document.documentElement.dataset.theme = theme;
       })();

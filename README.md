@@ -36,6 +36,13 @@ the committed copies are used.
   2560 x 1600 (a 1280 x 800 window at twice the scale), on a throwaway profile
   with the released version. Refresh them with
   `npm run images -- <folder of the PNG captures>`.
+- `public/films/` holds one film per feature and its still (`<id>.mp4`,
+  `<id>.webp`, 1600 x 900), listed in `src/data/films.ts`. A film loads only
+  when it plays. Give a film that shows something not released yet
+  `after: "<last released version>"`: it stays hidden until the next one.
+  Encoding: `ffmpeg -i in.mp4 -vf scale=1600:900:flags=lanczos -c:v libx264
+-preset slower -crf 27 -tune animation -pix_fmt yuv420p -g 240 -c:a aac
+-b:a 96k -movflags +faststart out.mp4`.
 - `public/compare/`: the before / after pair (`zen-default-*.webp`,
   `zen-fluent-*.webp`), same window, same size. The pairs are declared in
   `src/data/compare.ts` (a `dark` pair is used in the dark theme when
